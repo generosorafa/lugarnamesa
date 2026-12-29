@@ -1,134 +1,178 @@
 body:has([data-scene='kitchen']) {
-  --ink: #fff0d8;
-  --muted: #c4b098;
-  --surface: #241c17;
-  --line: #503d30;
-  --gold: #f4ca84;
+  --ink: #fff1d7;
+  --muted: #d1bba2;
+  --surface: #291e18;
+  --line: #5f4736;
+  --gold: #ffd08b;
   min-height: 100vh;
-  background: radial-gradient(ellipse at 30% 0, #37251b, #191412 68%);
+  background: #1d1410;
 }
 
 body:has([data-scene='kitchen']) .topbar {
-  background: #1b1512;
-  border-color: #493529;
+  position: absolute;
+  inset: 0 0 auto;
+  border: 0;
+  background: linear-gradient(#140d0ce8, #170f0b62 70%, transparent);
 }
 
-body:has([data-scene='kitchen']) .brand-mark {
-  background: #34433a;
-  border-color: #9e8061;
+body:has([data-scene='kitchen']) .topbar-inner { width: calc(100% - 64px); min-height: 62px; }
+body:has([data-scene='kitchen']) .brand { text-shadow: 0 2px 12px #130b06; }
+body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
+
+.settings-button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: #ffe0ac;
+  background: #211a12d6;
+  border: 1px solid #9a7450;
+  border-radius: 10px;
+  font-size: 1.25rem;
 }
 
-body:has([data-scene='kitchen']) .table-meta {
-  color: #e2c9a9;
-  background: #31231c;
+.settings-button:hover { background: #4a3424; }
+.settings-glyph { display: grid; gap: 5px; width: 16px; }
+.settings-glyph i { position: relative; height: 1px; background: currentColor; }
+.settings-glyph i::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.settings-glyph i:nth-child(2)::after { left: 10px; }
+.settings-controls { display: grid; gap: 13px; margin-top: 18px; }
+.settings-controls .sidebar { gap: 13px; }
+.settings-controls .sound-toggle::after { content: 'Som de abertura'; }
+.settings-controls .sound-toggle { display: flex; align-items: center; justify-content: start; gap: 10px; width: 100%; padding-inline: 12px; font-size: .9rem; }
+
+.page:has([data-scene='kitchen']) { width: 100%; padding: 0; }
+.page:has([data-scene='kitchen']) .game-layout { display: block; }
+
+.page:has([data-scene='kitchen']) .page-heading {
+  position: absolute;
+  inset: 13px 26% auto;
+  z-index: 6;
+  display: block;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 12px #1c100a;
 }
 
-body:has([data-scene='kitchen']) .eyebrow { color: #dab38c; }
+.page:has([data-scene='kitchen']) .page-heading > div { display: flex; flex-direction: column-reverse; gap: 4px; }
+.page:has([data-scene='kitchen']) .page-heading h1 { font-size: clamp(1.85rem, 3.7vw, 3.25rem); letter-spacing: -.055em; }
+.page:has([data-scene='kitchen']) .eyebrow { margin: 0; color: #ffe2bc; font-size: .63rem; }
+.page:has([data-scene='kitchen']) .table-meta { display: none; }
 
 [data-scene='kitchen'] {
-  padding: 0;
-  border-color: #73513a;
-  background: #281e18;
-  box-shadow: 0 23px 62px #0d0908a8;
+  --felt-start: clamp(288px, 31.2vw, 550px);
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  padding: 0 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: #2c2018;
+  box-shadow: none;
+}
+
+[data-scene='kitchen']::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 28%, #23170b08 45%, #22170eba 80%, #1c140f 100%),
+    url('./assets/cozinha-imersiva.webp') center top / min(100%, 1800px) auto no-repeat;
 }
 
 [data-scene='kitchen'] .felt {
-  min-height: 458px;
-  padding: 20px 24px 12px;
+  isolation: auto;
+  overflow: visible;
+  min-height: calc(var(--felt-start) + 155px);
+  padding: var(--felt-start) 18px 0;
   border: 0;
-  border-bottom: 1px solid #966444;
-  border-radius: 22px 22px 0 0;
-  background-color: #5a3a27;
-  box-shadow: inset 0 1px 0 #f7b87f53, inset 0 -1px 0 #160f0c7a;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-[data-scene='kitchen'] .felt::before {
-  background: #684734 url('./assets/cozinha-da-lia.webp') center 49% / cover no-repeat;
-}
-
-[data-scene='kitchen'] .felt::after {
-  inset: 0;
-  border: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 60px #1a110c90;
-  background:
-    linear-gradient(180deg, #190f0b21 0%, #21160e1c 29%, #352217b3 52%, #3b2518e6 84%, #3f281c),
-    radial-gradient(ellipse at 49% 68%, #130c0870, transparent 76%);
-}
+[data-scene='kitchen'] .felt::before,
+[data-scene='kitchen'] .felt::after { content: none; }
 
 [data-scene='kitchen'] .round-label {
-  align-self: start;
-  background: #211810e8;
-  border-color: #f8c8906b;
-  color: #ffe5b7;
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-color: #be946368;
+  background: #241a12e8;
+  color: #ffe5bb;
 }
 
 [data-scene='kitchen'] .opponents {
-  gap: clamp(30px, 9vw, 133px);
-  grid-auto-columns: minmax(0, 143px);
-  margin: -2px 0 4px;
+  position: absolute;
+  top: calc(var(--felt-start) - 83px);
+  inset-inline: 14%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 1296px;
+  width: auto;
+  gap: 0;
+  margin: 0 auto;
 }
 
-[data-scene='kitchen'] .opponent-portrait { margin-bottom: 9px; }
+[data-scene='kitchen'] .opponent { position: relative; }
+[data-scene='kitchen'] .opponent:first-child { transform: translateX(-23%); }
+[data-scene='kitchen'] .opponent:last-child { transform: translateX(23%); }
 
-[data-scene='kitchen'] .portrait {
-  width: clamp(86px, 10vw, 127px);
-  height: clamp(86px, 10vw, 127px);
-  border-width: 1px;
-  border-color: #e9bd8c;
-  border-radius: 13px 13px 11px 11px;
-  box-shadow: 0 5px 0 #211610, 0 9px 20px #150e0ba6;
-  transition: box-shadow .2s, outline-color .2s, opacity .2s;
+.seat-anchor {
+  position: absolute;
+  inset: auto auto -13px 50%;
+  width: 1px;
+  height: 1px;
 }
 
-[data-scene='kitchen'] .portrait::after {
-  background: url('./assets/lia-beto.webp') var(--px, 0%) 36% / 200% auto no-repeat;
+.seat-label {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 6px 13px;
+  border: 1px solid #e4bb8570;
+  border-radius: 8px;
+  background: #21170fe8;
+  box-shadow: 0 3px 10px #150b0863;
 }
 
-[data-scene='kitchen'] .portrait-1 { --px: 100%; }
-
-[data-scene='kitchen'] .opponent-active .portrait {
-  outline-color: #ffd799;
-  box-shadow: 0 5px 0 #211610, 0 0 31px #ffbb6a90;
-}
-
-[data-scene='kitchen'] .opponent strong {
-  font: 670 1.24rem/1.1 var(--serif);
-  text-shadow: 0 1px 4px #140c08, 0 0 8px #140c08;
-}
-
-[data-scene='kitchen'] .opponent small {
-  padding: 2px 7px;
-  border-radius: 4px;
-  color: #f4dfbf;
-  background: #241810de;
-}
-
-[data-scene='kitchen'] .opponent-count {
-  bottom: -4px;
-  background: #38261c;
-  border-color: #c39d73;
-}
-
-[data-scene='kitchen'] .opponent-active .opponent-count {
-  background: var(--gold);
-  color: #3c2115;
-}
+.seat-label strong { font: 670 clamp(1rem, 2vw, 1.42rem)/1.02 var(--serif); }
+.seat-status { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 7px; font-size: .72rem; color: #f8e1bf; }
+.seat-status:empty { display: none; }
+.seat-status span + span::before { content: '·'; margin-right: 7px; color: #eac38e; }
+.opponent-active .seat-label, [data-transfer] .seat-label { border-color: #ffd38f; box-shadow: 0 0 17px #ffc87d75; }
+.opponent-out .seat-label { background: #352419ed; }
 
 .table-dialogue {
+  position: absolute;
+  inset: calc(var(--felt-start) - 38px) 18px auto;
   display: grid;
   place-items: center;
-  width: 100%;
-  min-height: 42px;
+  pointer-events: none;
 }
 
 .table-dialogue p {
-  padding: 5px 11px;
-  border: 1px solid #ad886655;
+  max-width: min(90vw, 38rem);
+  padding: 4px 10px;
+  border: 1px solid #ad886682;
   border-left: 3px solid #e1b16e;
   border-radius: 4px 8px 8px 4px;
   color: #ffe9cc;
-  background: #211812ed;
+  background: #211812f5;
   text-align: center;
   font-size: .82rem;
 }
@@ -137,19 +181,16 @@ body:has([data-scene='kitchen']) .eyebrow { color: #dab38c; }
 .table-dialogue[data-speaker='beto'] p { border-left-color: #e39b86; }
 .table-dialogue strong { margin-right: 4px; color: #ffd293; }
 
-[data-scene='kitchen'] .table-center { gap: 9px; padding: 7px 0 10px; }
-[data-scene='kitchen'] .table-center h2 { text-shadow: 0 1px 10px #1b120f; }
-[data-scene='kitchen'] .table-center p { color: #ffe4c1; }
+.played-cards { display: grid; gap: 10px; justify-items: center; }
+[data-scene='kitchen'] .table-center { justify-content: start; gap: 8px; padding: 6px 0; }
+[data-scene='kitchen'] .table-center h2 { text-shadow: 0 2px 9px #21130d, 0 2px 28px #4e290b; }
+[data-scene='kitchen'] .table-center p { color: #ffe5c0; text-shadow: 0 1px 6px #1b120f; }
 [data-scene='kitchen'] .table-center .button-quiet { background: #36251c; }
 [data-scene='kitchen'] .table-center .button-quiet:enabled:hover { background: #503527; }
-[data-scene='kitchen'] .table-note { color: #ffddb5; min-height: 21px; }
+[data-scene='kitchen'] .table-note { color: #ffdeb9; min-height: 19px; text-shadow: 0 1px 5px #21130d; }
 [data-scene='kitchen'] .open-table { border-color: #f5c9905c; color: #ffd695b0; background: #2b1e147a; }
-[data-scene='kitchen'] .player-area { padding: 11px 16px; }
-[data-scene='kitchen'] .hand-empty { border-color: #745746; }
-[data-scene='kitchen'] .player-marker { background: #3d544a; }
-[data-scene='kitchen'].human-turn .player-marker { background: #845020; }
-[data-scene='kitchen'] .pace-button { color: #efd5b8; border-color: #78583d; background: #32231d; }
-[data-scene='kitchen'] .pace-button[aria-pressed='true'] { background: #573a24; }
+
+[data-scene='kitchen'].human-turn .center-copy h2 { color: #ffdf9b; }
 
 [data-scene='kitchen'] :is(.deck-back, .travel-back) {
   background:
@@ -159,49 +200,103 @@ body:has([data-scene='kitchen']) .eyebrow { color: #dab38c; }
 
 .exchange-preview { display: grid; gap: 5px; justify-items: center; }
 .exchange-preview p { font-weight: 700; }
-
-.transfer-route {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 12px;
-  border: 1px solid #c8885e93;
-  border-radius: 30px;
-  background: #342319f5;
-  color: #ffe7c6;
-  font-size: .82rem;
-}
-
+.transfer-route { display: flex; align-items: center; gap: 10px; padding: 5px 12px; border: 1px solid #c8885e93; border-radius: 30px; background: #342319f5; color: #ffe7c6; font-size: .82rem; }
 .transfer-route span { color: #ffd195; }
 
-body:has([data-scene='kitchen']) .campaign-entry[aria-current] {
-  background: #3b2a20;
-  border-color: #855c40;
+[data-scene='kitchen'] .player-area {
+  display: grid;
+  grid-template-columns: minmax(118px, .65fr) minmax(0, 4fr) minmax(168px, .85fr);
+  grid-template-areas: 'tutorial tutorial tutorial' 'player cards actions';
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 1600px;
+  margin: 0 auto;
+  gap: 0 14px;
+  padding: 0 24px 8px;
 }
 
-body:has([data-scene='kitchen']) .campaign-entry[aria-current] .campaign-index,
-body:has([data-scene='kitchen']) .side-icon { background: #644733; }
+[data-scene='kitchen'] .tutorial-tip { grid-area: tutorial; width: min(100%, 52rem); justify-self: center; }
+[data-scene='kitchen'] .player-line { grid-area: player; flex-wrap: wrap; align-content: center; gap: 6px; }
+[data-scene='kitchen'] .hand { grid-area: cards; isolation: isolate; min-height: 110px; padding: 15px 6px 10px; }
+[data-scene='kitchen'] .hand-empty { border-color: #a281623d; background: #22170e96; }
+[data-scene='kitchen'] .move-bar { grid-area: actions; display: grid; justify-content: stretch; justify-items: end; text-shadow: 0 1px 6px #1b120f; }
+[data-scene='kitchen'] .move-hint { text-align: right; }
+[data-scene='kitchen'] .move-actions { flex-wrap: wrap; }
+[data-scene='kitchen'] .button-gold { border-radius: 12px; }
+[data-scene='kitchen'] .button-quiet { border-color: #a58055; background: #30251dea; border-radius: 12px; }
+[data-scene='kitchen'] .player-marker { flex-shrink: 0; background: #3d544a; }
+[data-scene='kitchen'].human-turn .player-marker { background: #845020; }
+[data-scene='kitchen'] .pace-button { color: #efd5b8; border-color: #78583d; background: #32231d; }
+[data-scene='kitchen'] .pace-button[aria-pressed='true'] { background: #573a24; }
 
-body:has([data-scene='kitchen']) :is(.campaign-entry:enabled:not([aria-current]):hover, .difficulty) {
-  background: #231b16;
+[data-scene='kitchen'] .hand .card { width: clamp(55px, 5vw, 82px); height: clamp(76px, 7vw, 113px); box-shadow: 0 3px 9px #08040282; }
+[data-scene='kitchen'] .hand .card:first-child { margin-inline-start: auto; }
+[data-scene='kitchen'] .hand .card:last-child { margin-inline-end: auto; }
+[data-scene='kitchen'] .hand .card-corner { font-size: clamp(1.03rem, 1.35vw, 1.25rem); }
+[data-scene='kitchen'] .hand .card[aria-pressed='true'] {
+  border-color: #b87320;
+  box-shadow: 0 0 0 2px #ffdb8a, 0 0 12px #ffb35d94;
+  transform: translateY(-8px);
 }
 
-body:has([data-scene='kitchen']) .difficulty button[aria-pressed='true'] {
-  background: #644733;
-  border-color: #946849;
+@media (min-width: 861px) and (pointer: fine) {
+  [data-scene='kitchen'] .hand.many-cards .card + .card { margin-inline-start: clamp(-27px, calc(9px - 2.5vw), -14px); }
+  [data-scene='kitchen'] .hand:not(.many-cards) .card:first-child:not(:last-child) { rotate: -4deg; }
+  [data-scene='kitchen'] .hand:not(.many-cards) .card:last-child:not(:first-child) { rotate: 4deg; }
 }
 
-@media (max-width: 740px) {
-  [data-scene='kitchen'] .felt {
-    min-height: 407px;
-    padding: 11px 12px 7px;
-    border-radius: 15px 15px 0 0;
+@media (max-width: 860px) {
+  body:has([data-scene='kitchen']) .topbar-inner { width: calc(100% - 28px); min-height: 54px; }
+  body:has([data-scene='kitchen']) .top-actions { gap: 6px; }
+  .page:has([data-scene='kitchen']) .page-heading { inset: 56px 10px auto; }
+  .page:has([data-scene='kitchen']) .page-heading h1 { font-size: clamp(1.9rem, 6vw, 2.8rem); }
+  .page:has([data-scene='kitchen']) .eyebrow { font-size: .58rem; }
+  [data-scene='kitchen'] {
+    --felt-start: clamp(269px, calc(45vw + 135px), 505px);
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    background: radial-gradient(ellipse at 50% 50%, #463225, #211610 80%);
   }
+  [data-scene='kitchen']::before {
+    top: 82px;
+    bottom: auto;
+    height: 63vw;
+    mask-image: linear-gradient(transparent, #000 8%, #000 76%, transparent);
+    background: url('./assets/cozinha-imersiva.webp') center top / 112% auto no-repeat;
+  }
+  [data-scene='kitchen'] .felt { flex: 1; min-height: calc(var(--felt-start) + 113px); padding-inline: 12px; }
+  [data-scene='kitchen'] .table-center { justify-content: center; }
+  [data-scene='kitchen'] .round-label { top: 120px; padding: 2px 7px; font-size: .55rem; }
+  [data-scene='kitchen'] .opponents { top: calc(var(--felt-start) - 85px); inset-inline: 12%; }
+  [data-scene='kitchen'] .opponent:first-child { transform: translateX(-16%); }
+  [data-scene='kitchen'] .opponent:last-child { transform: translateX(16%); }
+  .seat-label { gap: 3px; padding: 5px 7px; }
+  .seat-status { font-size: .64rem; }
+  .table-dialogue p { font-size: .74rem; }
+  [data-scene='kitchen'] .player-area {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 12px 8px;
+  }
+  [data-scene='kitchen'] .player-line { flex-wrap: nowrap; }
+  [data-scene='kitchen'] .hand { min-height: 87px; }
+  [data-scene='kitchen'] .hand .card { width: 48px; height: 65px; }
+  [data-scene='kitchen'] .move-bar { display: flex; justify-content: space-between; }
+  [data-scene='kitchen'] .move-hint { text-align: left; }
+}
 
-  [data-scene='kitchen'] .opponents { margin-top: 5px; gap: clamp(14px, 7vw, 48px); }
-  [data-scene='kitchen']:not([data-phase='ready']) .felt { min-height: 350px; }
-  [data-scene='kitchen'] .opponent strong { font-size: 1.14rem; }
-  [data-scene='kitchen'] .player-area { padding: 7px 8px 9px; }
-  .table-dialogue { min-height: 48px; }
-  .table-dialogue p { padding: 4px 8px; font-size: .75rem; }
+@media (max-width: 425px) {
+  .settings-button { width: 36px; }
+  body:has([data-scene='kitchen']) .brand { font-size: 1.14rem; }
+  body:has([data-scene='kitchen']) .help-button > span:last-child { display: none; }
+  body:has([data-scene='kitchen']) .help-button { width: 28px; justify-content: center; }
+}
+
+@media (max-width: 355px) {
+  body:has([data-scene='kitchen']) .topbar-inner { width: calc(100% - 18px); }
+  body:has([data-scene='kitchen']) .brand { font-size: 1.04rem; }
+  body:has([data-scene='kitchen']) .top-actions { gap: 4px; }
 }

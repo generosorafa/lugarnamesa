@@ -18,6 +18,7 @@
       <div class="top-actions">
         <button id="help-open" class="help-button" type="button" aria-label="Tutorial"><span aria-hidden="true">?</span><span>Tutorial</span></button>
         <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Som de abertura" aria-pressed="true"><span aria-hidden="true">♪</span></button>
+        <button id="settings-open" class="settings-button" type="button" aria-label="Opções da mesa" aria-haspopup="dialog" title="Opções da mesa" hidden><span class="settings-glyph" aria-hidden="true"><i></i><i></i><i></i></span></button>
         <span id="version" class="version"></span>
       </div>
     </div>
@@ -65,7 +66,7 @@
         <div id="card-flights" class="card-flights" aria-hidden="true"></div>
       </section>
 
-      <aside class="sidebar" aria-label="Campanha e dificuldade">
+      <aside id="table-options" class="sidebar" aria-label="Campanha e dificuldade">
         <section class="side-card">
           <header class="side-heading"><span class="side-icon" aria-hidden="true">♧</span><h2>Sua campanha</h2></header>
           <ol id="campaign" class="campaign"></ol>
@@ -81,6 +82,14 @@
       </aside>
     </div>
   </main>
+
+  <dialog id="settings" class="dialog settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="dialog-body">
+      <button class="dialog-close" value="close" aria-label="Fechar opções">×</button>
+      <h2 id="settings-title">Opções da mesa</h2>
+      <div id="settings-controls" class="settings-controls"></div>
+    </form>
+  </dialog>
 
   <dialog id="help" class="dialog" aria-labelledby="help-title">
     <form method="dialog" class="dialog-body">

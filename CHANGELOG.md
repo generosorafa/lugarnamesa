@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Beta 0.006
+
+- Cozinha em tela inteira com Lia e Beto integrados à ilustração. Os marcadores ao lado deles mostram cargo, cartas restantes e quem está com a vez.
+- A mão ganhou cartas maiores no computador e rolagem por toque em telas estreitas. A mesa identifica pares, trincas e quadras, e o botão de jogar indica a combinação selecionada.
+- A campanha, a dificuldade e o som de abertura ficam nas opções da Cozinha, e o tutorial permanece acessível no topo. A troca mostra o caminho das cartas até cada lugar.
+
 ## Beta 0.005
 
 - A primeira mesa vira a Cozinha da Lia, com cenário noturno pintado, retratos novos de Lia e Beto e falas ligadas à partida.

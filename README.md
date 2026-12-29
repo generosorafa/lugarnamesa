@@ -18,4 +18,4 @@ A versão exibida está em `public/version.js`. O [histórico de versões](CHANG
 
 ## Créditos
 
-O cenário da cozinha e os retratos de Lia e Beto foram criados para Lugar à Mesa com ImageGen. As ilustrações estão em `public/assets/cozinha-da-lia.webp`, `public/assets/lia-beto.webp` e `public/assets/vizinhos.webp`. A vinheta original de abertura foi gerada com Sound e está em `public/assets/abertura.mp3`. Fraunces e DM Sans são distribuídas com suas licenças SIL Open Font License em `public/assets/`.
+A cena da Cozinha da Lia foi criada com ImageGen a partir da referência visual enviada para Lugar à Mesa. Ela está em `public/assets/cozinha-imersiva.webp`. Os estudos anteriores da cozinha e os retratos do elenco em `public/assets/` também foram criados com ImageGen. A vinheta original de abertura foi gerada com Sound. Fraunces e DM Sans são distribuídas com suas licenças SIL Open Font License em `public/assets/`.

@@ -105,6 +105,16 @@ function renderOpponents() {
     const count = game?.hands[seat].length;
     const role = game ? roleFor(game, seat) : character.detail;
     const countLabel = isOut ? 'Bateu' : count === 1 ? '1 carta' : `${count} cartas`;
+    if (TABLES[stage].scene === 'kitchen') {
+      const countShown = game && presentation?.kind !== 'deal';
+      return `<div class="opponent${active ? ' opponent-active' : ''}${isOut ? ' opponent-out' : ''}" data-seat="${seat}">
+        <span class="seat-anchor" aria-hidden="true"></span>
+        <div class="seat-label">
+          <strong>${character.name}</strong>
+          <div class="seat-status">${game && role ? `<span>${role}</span>` : ''}${countShown ? `<span>${countLabel}</span>` : ''}</div>
+        </div>
+      </div>`;
+    }
     return `<div class="opponent${active ? ' opponent-active' : ''}${isOut ? ' opponent-out' : ''}" data-seat="${seat}">
       <div class="opponent-portrait">${portrait(character)}${game && presentation?.kind !== 'deal' ? `<span class="opponent-count">${countLabel}</span>` : ''}</div>
       <strong>${character.name}</strong><small>${role || 'Sem cargo'}</small>
@@ -146,21 +156,27 @@ function displayResult(game) {
   return `<div class="center-copy"><h2>${title}</h2><p>${text}</p></div><ol class="standings">${ordering}</ol><button type="button" class="button button-gold" data-action="${button[0]}">${button[1]} <span aria-hidden="true">→</span></button>`;
 }
 
+const combinationNames = ['', 'Carta', 'Par', 'Trinca', 'Quadra'];
+
 function displayPlay(game) {
   const human = game.turn === PLAYER;
   const title = human ? 'Sua vez' : `Vez de ${seatName(game.stage, game.turn)}`;
   const pile = game.pile;
+  const kitchen = TABLES[game.stage].scene === 'kitchen';
   const demand = pile ? (pile.cards.length === 1 ? 'Cubra com uma carta mais alta.' : `Cubra com ${pile.cards.length} cartas de valor maior.`) : 'A mesa está aberta.';
   const recent = pile ?? (game.last?.highest ? { seat: game.last.seat, cards: game.discard.slice(-game.last.count) } : null);
-  const last = recent ? `<div class="pile${pile ? '' : ' pile-closed'}">${recent.cards.map(card => cardMarkup(card)).join('')}</div><p class="pile-label">${pile ? `${seatName(game.stage, recent.seat)} na mesa` : 'Sequência encerrada'}</p>` : '<span class="open-table" aria-hidden="true">♣</span>';
+  const label = pile && kitchen ? `${combinationNames[pile.cards.length]} de ${cardFace(pile.cards[0]).rank} · ${seatName(game.stage, pile.seat)}` : pile ? `${seatName(game.stage, recent.seat)} na mesa` : 'Sequência encerrada';
+  const last = recent ? `<div class="played-cards"><div class="pile${pile ? '' : ' pile-closed'}">${recent.cards.map(card => cardMarkup(card)).join('')}</div><p class="pile-label">${label}</p></div>` : '';
   const finished = game.finished.includes(PLAYER);
-  return `<div class="center-copy"><h2>${title}</h2><p>${human ? demand : finished ? 'Você bateu. A mesa decide os outros cargos.' : demand}</p></div>${last}
+  const copy = `<div class="center-copy"><h2>${title}</h2><p>${human ? demand : finished ? 'Você bateu. A mesa decide os outros cargos.' : demand}</p></div>`;
+  return `${kitchen ? last + copy : copy + (last || '<span class="open-table" aria-hidden="true">♣</span>')}
     ${finished ? '<button type="button" class="button button-quiet" data-action="finish">Ver resultado</button>' : ''}`;
 }
 
 function renderTable() {
   const { game, stage } = state;
   el('game-surface').dataset.scene = TABLES[stage].scene ?? '';
+  renderOptions(TABLES[stage].scene === 'kitchen');
   el('game-surface').dataset.phase = game?.phase ?? 'ready';
   el('game-surface').dataset.presentation = presentation?.kind ?? '';
   el('round').textContent = game ? `Mão ${handNumber(game)} de ${HANDS_PER_TABLE}` : 'Partida solo';
@@ -269,10 +285,23 @@ function renderHand() {
   const issue = onTurn && selected.size ? playIssue(game.hands[PLAYER], game.pile, [...selected], game.rules) : '';
   passButton.hidden = myExchange || !game.pile;
   passButton.disabled = !onTurn || !game.pile;
-  playButton.textContent = myExchange ? 'Devolver' : 'Jogar';
+  const kitchen = TABLES[state.stage].scene === 'kitchen';
+  playButton.textContent = myExchange ? (kitchen ? `Devolver ${playerExchange(game).count}` : 'Devolver')
+    : kitchen && onTurn && selected.size && !issue ? `Jogar ${combinationNames[selected.size].toLowerCase()}` : 'Jogar';
   playButton.disabled = myExchange ? selected.size !== playerExchange(game).count : !onTurn || !selected.size || !!issue;
   el('move-hint').textContent = myExchange ? `Escolha ${playerExchange(game).count} ${playerExchange(game).count === 1 ? 'carta sua' : 'cartas suas'} para devolver.`
     : issue || (onTurn ? (selected.size ? `${selected.size} ${selected.size === 1 ? 'selecionada' : 'selecionadas'}` : 'Toque nas cartas para selecionar.') : game.finished.includes(PLAYER) ? 'Sua mão terminou.' : 'Aguarde sua vez.');
+}
+
+function renderOptions(inKitchen) {
+  const options = el('table-options');
+  const controls = el('settings-controls');
+  const destination = inKitchen ? controls : document.querySelector('.game-layout');
+  if (options.parentElement !== destination) destination.append(options);
+  const sound = el('sound-toggle');
+  if (inKitchen && sound.parentElement !== controls) controls.prepend(sound);
+  if (!inKitchen && sound.parentElement === controls) el('settings-open').before(sound);
+  el('settings-open').hidden = !inKitchen;
 }
 
 function renderSidebar() {
@@ -335,7 +364,7 @@ function seatElement(seat) {
 }
 
 function seatRect(seat) {
-  return seatElement(seat).querySelector('.portrait, .player-marker').getBoundingClientRect();
+  return seatElement(seat).querySelector('.seat-anchor, .portrait, .player-marker').getBoundingClientRect();
 }
 
 function focusNextAction() {
@@ -525,6 +554,7 @@ el('campaign').addEventListener('click', event => {
   if (!button || button.disabled || presentation) return;
   const stage = Number(button.dataset.stage);
   if (stage === state.stage) return;
+  if (el('settings').open) el('settings').close();
   if (state.game && state.game.phase !== 'stage-end') {
     tableToOpen = stage;
     el('switch-table').returnValue = 'cancel';
@@ -533,8 +563,15 @@ el('campaign').addEventListener('click', event => {
   } else openTable(stage);
 });
 
+el('settings-open').addEventListener('click', () => {
+  el('settings').showModal();
+  queueComputer();
+});
+el('settings').addEventListener('close', queueComputer);
+
 el('switch-table').addEventListener('close', () => {
   if (el('switch-table').returnValue === 'switch') openTable(tableToOpen);
+  else if (!el('settings-open').hidden) el('settings-open').focus({ preventScroll: true });
   tableToOpen = undefined;
   queueComputer();
 });
