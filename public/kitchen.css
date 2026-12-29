@@ -1,0 +1,207 @@
+body:has([data-scene='kitchen']) {
+  --ink: #fff0d8;
+  --muted: #c4b098;
+  --surface: #241c17;
+  --line: #503d30;
+  --gold: #f4ca84;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 30% 0, #37251b, #191412 68%);
+}
+
+body:has([data-scene='kitchen']) .topbar {
+  background: #1b1512;
+  border-color: #493529;
+}
+
+body:has([data-scene='kitchen']) .brand-mark {
+  background: #34433a;
+  border-color: #9e8061;
+}
+
+body:has([data-scene='kitchen']) .table-meta {
+  color: #e2c9a9;
+  background: #31231c;
+}
+
+body:has([data-scene='kitchen']) .eyebrow { color: #dab38c; }
+
+[data-scene='kitchen'] {
+  padding: 0;
+  border-color: #73513a;
+  background: #281e18;
+  box-shadow: 0 23px 62px #0d0908a8;
+}
+
+[data-scene='kitchen'] .felt {
+  min-height: 458px;
+  padding: 20px 24px 12px;
+  border: 0;
+  border-bottom: 1px solid #966444;
+  border-radius: 22px 22px 0 0;
+  background-color: #5a3a27;
+  box-shadow: inset 0 1px 0 #f7b87f53, inset 0 -1px 0 #160f0c7a;
+}
+
+[data-scene='kitchen'] .felt::before {
+  background: #684734 url('./assets/cozinha-da-lia.webp') center 49% / cover no-repeat;
+}
+
+[data-scene='kitchen'] .felt::after {
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 60px #1a110c90;
+  background:
+    linear-gradient(180deg, #190f0b21 0%, #21160e1c 29%, #352217b3 52%, #3b2518e6 84%, #3f281c),
+    radial-gradient(ellipse at 49% 68%, #130c0870, transparent 76%);
+}
+
+[data-scene='kitchen'] .round-label {
+  align-self: start;
+  background: #211810e8;
+  border-color: #f8c8906b;
+  color: #ffe5b7;
+}
+
+[data-scene='kitchen'] .opponents {
+  gap: clamp(30px, 9vw, 133px);
+  grid-auto-columns: minmax(0, 143px);
+  margin: -2px 0 4px;
+}
+
+[data-scene='kitchen'] .opponent-portrait { margin-bottom: 9px; }
+
+[data-scene='kitchen'] .portrait {
+  width: clamp(86px, 10vw, 127px);
+  height: clamp(86px, 10vw, 127px);
+  border-width: 1px;
+  border-color: #e9bd8c;
+  border-radius: 13px 13px 11px 11px;
+  box-shadow: 0 5px 0 #211610, 0 9px 20px #150e0ba6;
+  transition: box-shadow .2s, outline-color .2s, opacity .2s;
+}
+
+[data-scene='kitchen'] .portrait::after {
+  background: url('./assets/lia-beto.webp') var(--px, 0%) 36% / 200% auto no-repeat;
+}
+
+[data-scene='kitchen'] .portrait-1 { --px: 100%; }
+
+[data-scene='kitchen'] .opponent-active .portrait {
+  outline-color: #ffd799;
+  box-shadow: 0 5px 0 #211610, 0 0 31px #ffbb6a90;
+}
+
+[data-scene='kitchen'] .opponent strong {
+  font: 670 1.24rem/1.1 var(--serif);
+  text-shadow: 0 1px 4px #140c08, 0 0 8px #140c08;
+}
+
+[data-scene='kitchen'] .opponent small {
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: #f4dfbf;
+  background: #241810de;
+}
+
+[data-scene='kitchen'] .opponent-count {
+  bottom: -4px;
+  background: #38261c;
+  border-color: #c39d73;
+}
+
+[data-scene='kitchen'] .opponent-active .opponent-count {
+  background: var(--gold);
+  color: #3c2115;
+}
+
+.table-dialogue {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 42px;
+}
+
+.table-dialogue p {
+  padding: 5px 11px;
+  border: 1px solid #ad886655;
+  border-left: 3px solid #e1b16e;
+  border-radius: 4px 8px 8px 4px;
+  color: #ffe9cc;
+  background: #211812ed;
+  text-align: center;
+  font-size: .82rem;
+}
+
+.table-dialogue[data-speaker='lia'] p { border-left-color: #9cbaa9; }
+.table-dialogue[data-speaker='beto'] p { border-left-color: #e39b86; }
+.table-dialogue strong { margin-right: 4px; color: #ffd293; }
+
+[data-scene='kitchen'] .table-center { gap: 9px; padding: 7px 0 10px; }
+[data-scene='kitchen'] .table-center h2 { text-shadow: 0 1px 10px #1b120f; }
+[data-scene='kitchen'] .table-center p { color: #ffe4c1; }
+[data-scene='kitchen'] .table-center .button-quiet { background: #36251c; }
+[data-scene='kitchen'] .table-center .button-quiet:enabled:hover { background: #503527; }
+[data-scene='kitchen'] .table-note { color: #ffddb5; min-height: 21px; }
+[data-scene='kitchen'] .open-table { border-color: #f5c9905c; color: #ffd695b0; background: #2b1e147a; }
+[data-scene='kitchen'] .player-area { padding: 11px 16px; }
+[data-scene='kitchen'] .hand-empty { border-color: #745746; }
+[data-scene='kitchen'] .player-marker { background: #3d544a; }
+[data-scene='kitchen'].human-turn .player-marker { background: #845020; }
+[data-scene='kitchen'] .pace-button { color: #efd5b8; border-color: #78583d; background: #32231d; }
+[data-scene='kitchen'] .pace-button[aria-pressed='true'] { background: #573a24; }
+
+[data-scene='kitchen'] :is(.deck-back, .travel-back) {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 5px, #e4c48736 5px 6px),
+    repeating-linear-gradient(-45deg, #273a32 0 5px, #4e6354 5px 6px);
+}
+
+.exchange-preview { display: grid; gap: 5px; justify-items: center; }
+.exchange-preview p { font-weight: 700; }
+
+.transfer-route {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  border: 1px solid #c8885e93;
+  border-radius: 30px;
+  background: #342319f5;
+  color: #ffe7c6;
+  font-size: .82rem;
+}
+
+.transfer-route span { color: #ffd195; }
+
+body:has([data-scene='kitchen']) .campaign-entry[aria-current] {
+  background: #3b2a20;
+  border-color: #855c40;
+}
+
+body:has([data-scene='kitchen']) .campaign-entry[aria-current] .campaign-index,
+body:has([data-scene='kitchen']) .side-icon { background: #644733; }
+
+body:has([data-scene='kitchen']) :is(.campaign-entry:enabled:not([aria-current]):hover, .difficulty) {
+  background: #231b16;
+}
+
+body:has([data-scene='kitchen']) .difficulty button[aria-pressed='true'] {
+  background: #644733;
+  border-color: #946849;
+}
+
+@media (max-width: 740px) {
+  [data-scene='kitchen'] .felt {
+    min-height: 407px;
+    padding: 11px 12px 7px;
+    border-radius: 15px 15px 0 0;
+  }
+
+  [data-scene='kitchen'] .opponents { margin-top: 5px; gap: clamp(14px, 7vw, 48px); }
+  [data-scene='kitchen']:not([data-phase='ready']) .felt { min-height: 350px; }
+  [data-scene='kitchen'] .opponent strong { font-size: 1.14rem; }
+  [data-scene='kitchen'] .player-area { padding: 7px 8px 9px; }
+  .table-dialogue { min-height: 48px; }
+  .table-dialogue p { padding: 4px 8px; font-size: .75rem; }
+}

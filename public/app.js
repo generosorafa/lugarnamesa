@@ -3,6 +3,7 @@ import { CHARACTERS, DIFFICULTIES, HANDS_PER_TABLE, PLAYER, TABLES, seatName } f
 import { LEGACY_RULES, cardFace, completeExchange, computerTurn, handNumber, newGame, nextHand, playIssue, playerExchange, qualified, restorableGame, roleFor, settleHighestPile, sortedHand, takeTurn } from './game.js';
 import { FAST_RATE, flyCards } from './motion.js';
 import { restoreTutorial, tutorialEnabled, tutorialFinished, tutorialTip } from './tutorial.js';
+import { kitchenDialogue } from './kitchen.js';
 
 const STORAGE = 'lugar-a-mesa:1';
 const el = id => document.getElementById(id);
@@ -118,7 +119,7 @@ function aroundTable(names) {
 function displayReady() {
   const people = TABLES[state.stage].players.map(person => CHARACTERS[person].name);
   return `<div class="deck-illustration" aria-hidden="true"><span class="deck-shadow"></span><span class="deck-back"><span>♣</span></span></div>
-    <div class="center-copy"><h2>A mesa está posta</h2><p>Sente-se com ${aroundTable(people)}. Bata em uma das três mãos para avançar.</p></div>
+    <div class="center-copy"><h2>A mesa está posta</h2><p>${TABLES[state.stage].scene === 'kitchen' ? 'Bata em uma das três mãos para liberar a próxima mesa.' : `Sente-se com ${aroundTable(people)}. Bata em uma das três mãos para avançar.`}</p></div>
     <button class="button button-gold button-start" data-action="start" type="button">Começar partida <span aria-hidden="true">→</span></button>`;
 }
 
@@ -128,9 +129,9 @@ function displayExchange(game) {
   if (!pair) return `<div class="center-copy"><h2>Troca de cargos</h2><p>Você está Neutro. ${opener}</p></div><button type="button" class="button button-gold" data-action="exchange">Continuar</button>`;
   const receives = pair.upper === PLAYER;
   const partner = seatName(game.stage, receives ? pair.lower : pair.upper);
-  const explanation = receives ? `Você recebe de ${partner} e escolhe o que devolver.` : `Você entrega ${pair.gift.length === 1 ? 'a carta mais alta' : 'as cartas mais altas'} a ${partner}.`;
+  const explanation = receives ? 'Escolha na sua mão as cartas que quer devolver.' : `Você entrega ${pair.gift.length === 1 ? 'a carta mais alta' : 'as cartas mais altas'} a ${partner}.`;
   return `<div class="center-copy"><h2>Troca de cargos</h2><p>${explanation}</p><p>${opener}</p></div>
-    <div class="pile exchange-pile">${pair.gift.map(card => cardMarkup(card)).join('')}</div>
+    <div class="exchange-preview"><p>${receives ? `De ${partner} para você` : `De você para ${partner}`}</p><div class="pile exchange-pile">${pair.gift.map(card => cardMarkup(card)).join('')}</div></div>
     ${receives ? '' : '<button type="button" class="button button-gold" data-action="exchange">Confirmar troca</button>'}`;
 }
 
@@ -158,13 +159,16 @@ function displayPlay(game) {
 }
 
 function renderTable() {
-  const { game } = state;
+  const { game, stage } = state;
+  el('game-surface').dataset.scene = TABLES[stage].scene ?? '';
   el('game-surface').dataset.phase = game?.phase ?? 'ready';
   el('game-surface').dataset.presentation = presentation?.kind ?? '';
   el('round').textContent = game ? `Mão ${handNumber(game)} de ${HANDS_PER_TABLE}` : 'Partida solo';
   renderOpponents();
+  renderDialogue();
   el('table-center').innerHTML = presentation
-    ? `<div class="center-copy"><h2>${presentation.title}</h2></div><span id="presentation-center" class="open-table" aria-hidden="true">♣</span>`
+    ? `<div class="center-copy"><h2>${presentation.title}</h2></div><span id="presentation-center" class="open-table" aria-hidden="true">♣</span>
+      <div id="transfer-route" class="transfer-route" aria-hidden="true" hidden><b id="transfer-from"></b><span>→</span><b id="transfer-to"></b></div>`
     : !game ? displayReady()
     : game.phase === 'exchange' ? displayExchange(game)
     : game.phase === 'playing' ? displayPlay(game)
@@ -174,6 +178,20 @@ function renderTable() {
   lastPile = pileKey;
   el('toast').textContent = tableNote(game);
   renderTutorial();
+}
+
+function renderDialogue(transfer) {
+  const kitchen = TABLES[state.stage].scene === 'kitchen';
+  const bar = el('table-dialogue');
+  bar.hidden = !kitchen;
+  if (!kitchen) return;
+  const line = !presentation || transfer ? kitchenDialogue(state.game, transfer) : null;
+  el('dialogue-line').style.visibility = line ? 'visible' : 'hidden';
+  bar.dataset.speaker = line?.person ?? '';
+  if (!line) return;
+  const name = CHARACTERS[line.person].name;
+  if (el('dialogue-who').textContent !== name) el('dialogue-who').textContent = name;
+  if (el('dialogue-words').textContent !== line.text) el('dialogue-words').textContent = line.text;
 }
 
 function renderTutorial() {
@@ -298,7 +316,8 @@ function queueComputer() {
   clearTimeout(timer);
   if (presentation || !botPending() || document.hidden || document.querySelector('dialog[open]')) return;
   const game = state.game;
-  const pause = game.finished.includes(PLAYER) ? 430 : 720;
+  const kitchen = TABLES[game.stage].scene === 'kitchen';
+  const pause = game.finished.includes(PLAYER) ? (kitchen ? 620 : 430) : (kitchen ? 1040 : 720);
   timer = setTimeout(() => {
     if (state.game !== game || !botPending()) return;
     note = '';
@@ -326,6 +345,7 @@ function focusNextAction() {
 
 async function presentTransfers(game, returning, ownCards = new Map()) {
   const layer = el('card-flights');
+  const kitchen = TABLES[game.stage].scene === 'kitchen';
   for (const pair of game.exchange) {
     const from = returning ? pair.upper : pair.lower;
     const to = returning ? pair.lower : pair.upper;
@@ -337,7 +357,16 @@ async function presentTransfers(game, returning, ownCards = new Map()) {
     target.dataset.transfer = 'to';
     const quantity = cards.length === 1 ? '1 carta' : `${cards.length} cartas`;
     const destination = to === PLAYER ? 'você' : seatName(game.stage, to);
-    el('toast').textContent = `${seatName(game.stage, from)} ${returning ? 'devolve' : 'entrega'} ${quantity} a ${destination}.`;
+    const origin = seatName(game.stage, from);
+    el('toast').textContent = `${origin} ${returning ? 'devolve' : 'entrega'} ${quantity} a ${destination}.`;
+    if (kitchen) {
+      const route = el('transfer-route');
+      el('presentation-center').hidden = true;
+      el('transfer-from').textContent = origin;
+      el('transfer-to').textContent = seatName(game.stage, to);
+      route.hidden = false;
+      renderDialogue({ seat: from, type: returning ? 'return' : 'gift' });
+    }
     try {
       const fromRect = seatRect(from);
       const toRect = seatRect(to);
@@ -345,7 +374,8 @@ async function presentTransfers(game, returning, ownCards = new Map()) {
         from: from === PLAYER ? ownCards.get(card) ?? fromRect : fromRect,
         to: toRect,
         face: seeFaces ? cardMarkup(card) : '',
-        delay: index * 95,
+        delay: index * (kitchen ? 145 : 95),
+        duration: kitchen ? 820 : undefined,
         offset: (index - (cards.length - 1) / 2) * 18,
       })), state.fast);
     } finally {

@@ -220,7 +220,9 @@ export function canCover(hand, pile, rules) {
 
 export function computerTurn(game, random = uniformInteger) {
   const seat = game.turn;
-  const profile = CHARACTERS[TABLES[game.stage].players[seat - 1]];
+  const table = TABLES[game.stage];
+  const rival = table.players[seat - 1];
+  const profile = CHARACTERS[rival];
   const view = {
     hand: game.hands[seat], pile: game.pile, difficulty: game.difficulty,
     counts: game.hands.map(hand => hand.length), history: game.discard,
@@ -241,7 +243,10 @@ export function computerTurn(game, random = uniformInteger) {
     const cardCost = move.rank * (0.5 + profile.reserve * 0.25);
     const pressure = level && opponentNear && view.pile ? move.rank * (level + profile.bold) * 0.8 : 0;
     const remembered = level === 2 ? seen.slice(move.rank + 1).reduce((sum, count) => sum + count, 0) * 0.16 : 0;
-    return removal - reserve - cardCost + pressure + remembered;
+    const kitchenStyle = table.scene === 'kitchen'
+      ? (rival === 'lia' ? -move.rank * 0.6 : (move.cards.length - 1) * 1.3)
+      : 0;
+    return removal - reserve - cardCost + pressure + remembered + kitchenStyle;
   }
   const ranked = moves.map(move => ({ move, score: score(move) })).sort((a, b) => b.score - a.score);
   if (view.pile && !opponentNear && ranked[0].move.rank > 8 && random(100) < 14 + profile.reserve * 19 - level * 4) return [];

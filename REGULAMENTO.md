@@ -1,6 +1,6 @@
 # Lugar à Mesa
 
-## Regulamento da beta 0.004
+## Regulamento da beta 0.005
 
 Uma pessoa joga contra vizinhos controlados pelo computador, começa numa mesa de três lugares e conquista espaço em mesas maiores. Em cada mão, o objetivo é se livrar das cartas. A ordem de chegada define os cargos, que influenciam a troca da mão seguinte.
 
@@ -82,7 +82,7 @@ O elenco em discussão inclui **Lia, a Carteira**, que guarda cartas fortes, **B
 
 ### Tutorial opcional da beta 0.004
 
-Antes da primeira partida, o jogo pergunta **Você já sabe jogar Presidente?** A opção **Já sei, quero jogar** leva à mesa normal. **Quero aprender** ativa as dicas na Mesa da Esquina, com Lia e Beto. A escolha fica salva no navegador. Quem já tem uma partida pode retomá-la e abrir **Tutorial** quando quiser. Ativar ou encerrar as dicas durante uma partida preserva a mão, a vez e o progresso.
+Antes da primeira partida, o jogo pergunta **Você já sabe jogar Presidente?** A opção **Já sei, quero jogar** leva à mesa normal. **Quero aprender** ativa as dicas na Cozinha da Lia, com Lia e Beto. A escolha fica salva no navegador. Quem já tem uma partida pode retomá-la e abrir **Tutorial** quando quiser. Ativar ou encerrar as dicas durante uma partida preserva a mão, a vez e o progresso.
 
 O tutorial acompanha a partida real e mostra uma instrução por vez. O baralho usa o mesmo embaralhamento e distribuição da campanha. Quando a situação pede um exemplo que as cartas da mão atual não permitem, a dica usa cartas ilustrativas fora da partida.
 

@@ -14,7 +14,7 @@ export const CHARACTERS = {
 };
 
 export const TABLES = [
-  { name: 'Mesa da Esquina', players: ['lia', 'beto'], roles: ['Presidente', 'Neutro', 'Miserável'] },
+  { name: 'Cozinha da Lia', scene: 'kitchen', players: ['lia', 'beto'], roles: ['Presidente', 'Neutro', 'Miserável'] },
   { name: 'Mesa da Padaria', players: ['lia', 'beto', 'nair'], roles: ['Presidente', 'Vice-Presidente', 'Pobre', 'Miserável'] },
   { name: 'Mesa do Salão', players: ['lia', 'nair', 'cida', 'rui'], roles: ['Presidente', 'Vice-Presidente', 'Neutro', 'Pobre', 'Miserável'] },
   { name: 'Mesa da Praça', players: ['beto', 'nair', 'cida', 'jana', 'dito'], roles: ['Presidente', 'Vice-Presidente', 'Neutro', 'Neutro', 'Pobre', 'Miserável'] },

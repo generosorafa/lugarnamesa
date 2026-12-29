@@ -6,12 +6,13 @@ function point(rect, layer) {
 
 export async function flyCards(layer, flights, fast) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || typeof layer.animate !== 'function') {
-    await new Promise(resolve => setTimeout(resolve, fast ? 75 : 230));
+    const duration = flights[0]?.duration ? 560 : 230;
+    await new Promise(resolve => setTimeout(resolve, fast ? duration / FAST_RATE : duration));
     return;
   }
 
   const layerRect = layer.getBoundingClientRect();
-  const animations = flights.map(({ from, to, face, delay = 0, offset = 0 }) => {
+  const animations = flights.map(({ from, to, face, delay = 0, offset = 0, duration = 470 }) => {
     const start = point(from, layerRect);
     const end = point(to, layerRect);
     const moving = document.createElement('span');
@@ -24,7 +25,7 @@ export async function flyCards(layer, flights, fast) {
       { opacity: 1, offset: .16 },
       { transform: transform((start[0] + end[0]) / 2 + offset, (start[1] + end[1]) / 2 - 20, 7, 1), opacity: 1, offset: .5 },
       { transform: transform(end[0] + offset, end[1], 0, .74), opacity: 0 },
-    ], { duration: 470, delay, fill: 'both', easing: 'ease-in-out' });
+    ], { duration, delay, fill: 'both', easing: 'ease-in-out' });
     if (fast) motion.updatePlaybackRate(FAST_RATE);
     return motion.finished.catch(() => {}).finally(() => moving.remove());
   });

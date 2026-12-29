@@ -1,6 +1,6 @@
 # Lugar à Mesa
 
-Jogo solo, gratuito, de cartas, para navegador. A primeira mesa reúne o jogador, Lia e Beto. A campanha segue até sete lugares.
+Jogo solo, gratuito, de cartas, para navegador. A primeira mesa é a Cozinha da Lia, onde o jogador encontra Lia e Beto. A campanha segue até sete lugares.
 
 ## Jogar e verificar
 
@@ -18,4 +18,4 @@ A versão exibida está em `public/version.js`. O [histórico de versões](CHANG
 
 ## Créditos
 
-Retratos originais do elenco gerados para Lugar à Mesa e armazenados em `public/assets/vizinhos.webp`. A vinheta original de abertura foi gerada com Sound e está em `public/assets/abertura.mp3`. Fraunces e DM Sans são distribuídas com suas licenças SIL Open Font License em `public/assets/`.
+O cenário da cozinha e os retratos de Lia e Beto foram criados para Lugar à Mesa com ImageGen. As ilustrações estão em `public/assets/cozinha-da-lia.webp`, `public/assets/lia-beto.webp` e `public/assets/vizinhos.webp`. A vinheta original de abertura foi gerada com Sound e está em `public/assets/abertura.mp3`. Fraunces e DM Sans são distribuídas com suas licenças SIL Open Font License em `public/assets/`.

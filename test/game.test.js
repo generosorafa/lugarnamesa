@@ -4,6 +4,13 @@ import { CURRENT_RULES, LEGACY_RULES, cardFace, completeExchange, computerTurn, 
 
 const unchangedOrder = size => size - 1;
 
+test('na cozinha, Lia guarda o par alto e Beto prefere baixar o par com a mesma mão', () => {
+  const hand = [12, 8, 21];
+  const game = { stage: 0, difficulty: 1, rules: CURRENT_RULES, hands: [[1, 2, 3], hand, hand], pile: null, discard: [] };
+  assert.deepEqual(computerTurn({ ...game, turn: 1 }), [12]);
+  assert.deepEqual(computerTurn({ ...game, turn: 2 }), [8, 21]);
+});
+
 test('distribui a ordem completa sem substituir cartas, com sobras após quem distribui', () => {
   const hands = deal(3, 0, unchangedOrder);
   assert.deepEqual(hands.map(cards => cards.length), [17, 18, 17]);

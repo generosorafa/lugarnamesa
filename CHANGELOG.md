@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Beta 0.005
+
+- A primeira mesa vira a Cozinha da Lia, com cenário noturno pintado, retratos novos de Lia e Beto e falas ligadas à partida.
+- Lia prefere conservar cartas altas. Beto tem mais incentivo para baixar combinações na cozinha.
+- A primeira mesa dá mais tempo para acompanhar a troca, com identificação de quem envia e quem recebe. A opção de ritmo rápido continua disponível.
+
 ## Beta 0.004
 
 - Tutorial opcional na primeira partida, com dicas de jogada, passe, cargos e troca de cartas dentro da mesa normal.
@@ -23,4 +29,4 @@
 - Embaralhamento de todas as cartas a cada mão, partidas com um ou dois baralhos, jogadas de até quatro cartas e trocas por cargo.
 - Mesa para toque, mouse e teclado, guia de jogo, progresso local e versão visível no cabeçalho.
 
-Cada nova versão publicada incrementa o número de beta em `public/version.js` e ganha uma entrada aqui. A próxima é **0.005**. Os commits registram as mudanças do projeto entre essas versões.
+Cada nova versão publicada incrementa o número de beta em `public/version.js` e ganha uma entrada aqui. Os commits registram as mudanças do projeto entre essas versões.

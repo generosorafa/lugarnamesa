@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141e18">
+  <meta name="theme-color" content="#1b1512">
   <meta name="description" content="Sente-se com os vizinhos e dispute o cargo de Presidente neste jogo solo de cartas.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./kitchen.css">
   <title>Lugar à Mesa</title>
   <script type="module" src="./app.js"></script>
 </head>
@@ -26,7 +27,7 @@
     <header class="page-heading">
       <div>
         <p id="stage-counter" class="eyebrow"></p>
-        <h1 id="table-name">Mesa da Esquina</h1>
+        <h1 id="table-name">Cozinha da Lia</h1>
       </div>
       <p id="table-meta" class="table-meta"></p>
     </header>
@@ -36,6 +37,9 @@
         <div class="felt">
           <span id="round" class="round-label"></span>
           <div id="opponents" class="opponents"></div>
+          <div id="table-dialogue" class="table-dialogue" aria-live="polite" aria-atomic="true" hidden>
+            <p id="dialogue-line"><strong id="dialogue-who"></strong> <q id="dialogue-words"></q></p>
+          </div>
           <div id="table-center" class="table-center"></div>
           <p id="toast" class="table-note" role="status" aria-live="polite"></p>
         </div>
