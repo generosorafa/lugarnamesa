@@ -1,6 +1,6 @@
 # Lugar à Mesa
 
-## Regulamento da beta 0.003
+## Regulamento da beta 0.004
 
 Uma pessoa joga contra vizinhos controlados pelo computador, começa numa mesa de três lugares e conquista espaço em mesas maiores. Em cada mão, o objetivo é se livrar das cartas. A ordem de chegada define os cargos, que influenciam a troca da mão seguinte.
 
@@ -80,7 +80,7 @@ A troca ocorre antes da primeira jogada de cada mão que tenha uma classificaç�
 
 O elenco em discussão inclui **Lia, a Carteira**, que guarda cartas fortes, **Beto, o Apressado**, que se desfaz de combinações cedo, e **Dona Nair**, que presta atenção a quem está perto de bater. **Cida da Bicicletaria**, **Rui, o Chaveiro**, **Jana da Costura**, **Seu Dito da Venda** e **Nina da Rádio** completam a proposta inicial de oito vizinhos. Cada estreia deve tornar o jeito de jogar do personagem perceptível antes de introduzir seu poder.
 
-### Tutorial opcional para a beta 0.004
+### Tutorial opcional da beta 0.004
 
 Antes da primeira partida, o jogo pergunta **Você já sabe jogar Presidente?** A opção **Já sei, quero jogar** leva à mesa normal. **Quero aprender** ativa as dicas na Mesa da Esquina, com Lia e Beto. A escolha fica salva no navegador. Quem já tem uma partida pode retomá-la e abrir **Tutorial** quando quiser. Ativar ou encerrar as dicas durante uma partida preserva a mão, a vez e o progresso.
 

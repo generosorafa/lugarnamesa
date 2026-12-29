@@ -140,6 +140,11 @@ h1, h2, p { margin: 0; }
 .standings li span:last-child { color: #f5d89c; text-align: right; }
 
 .player-area { padding: 14px 12px 9px; }
+.tutorial-tip { display: flex; align-items: start; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 7px 8px 7px 11px; border: 1px solid #746044; border-radius: 8px; background: #302b1f; color: #f3e8d0; font-size: .82rem; }
+.tutorial-tip p { display: grid; gap: 2px; }
+.tutorial-tip strong { color: #f3c576; }
+.tutorial-tip button { flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0; background: transparent; border: 0; border-radius: 6px; color: #f3e8d0; font-size: 1.25rem; }
+.tutorial-tip button:hover { background: #483b29; }
 .player-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .player-controls { display: flex; align-items: center; flex-shrink: 0; gap: 10px; }
 .pace-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px; padding: 4px 8px; color: var(--muted); background: #172219; border: 1px solid #475644; border-radius: 7px; font-size: .72rem; white-space: nowrap; }
@@ -262,6 +267,7 @@ h1, h2, p { margin: 0; }
   .opponents.crowded .opponent small { font-size: .58rem; }
   .opponents.crowded .opponent-count { font-size: .54rem; padding-inline: 4px; }
   .player-area { padding: 9px 5px 5px; }
+  .tutorial-tip { font-size: .76rem; }
   .hand { padding-top: 12px; min-height: 88px; }
   .hand .card { width: 47px; height: 66px; }
   .card-corner-bottom { right: 3px; bottom: 3px; }
@@ -269,6 +275,7 @@ h1, h2, p { margin: 0; }
   .move-hint { font-size: .71rem; }
   .move-actions { gap: 5px; }
   .move-actions .button { min-width: 63px; padding-inline: 9px; font-size: .81rem; }
+  .tutorial-choice-actions .button { flex: 1 1 130px; }
   .sidebar { gap: 11px; }
 }
 

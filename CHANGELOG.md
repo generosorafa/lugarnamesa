@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## Beta 0.004
+
+- Tutorial opcional na primeira partida, com dicas de jogada, passe, cargos e troca de cartas dentro da mesa normal.
+- O jogador pode seguir direto para a partida, ativar ou encerrar as dicas e retomar a escolha feita no navegador.
+
 ## Beta 0.003
 
 - O Ás fecha a sequência automaticamente, inclusive em pares, trincas e quadras. A tela mostra quem joga a seguir sem pedir passes impossíveis.
@@ -18,4 +23,4 @@
 - Embaralhamento de todas as cartas a cada mão, partidas com um ou dois baralhos, jogadas de até quatro cartas e trocas por cargo.
 - Mesa para toque, mouse e teclado, guia de jogo, progresso local e versão visível no cabeçalho.
 
-Cada nova versão publicada incrementa o número de beta em `public/version.js` e ganha uma entrada aqui. A próxima é **0.004**. Os commits registram as mudanças do projeto entre essas versões.
+Cada nova versão publicada incrementa o número de beta em `public/version.js` e ganha uma entrada aqui. A próxima é **0.005**. Os commits registram as mudanças do projeto entre essas versões.

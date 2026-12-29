@@ -214,6 +214,10 @@ function legalChoices(hand, pile, rules) {
   });
 }
 
+export function canCover(hand, pile, rules) {
+  return !!pile && legalChoices(hand, pile, rules).length > 0;
+}
+
 export function computerTurn(game, random = uniformInteger) {
   const seat = game.turn;
   const profile = CHARACTERS[TABLES[game.stage].players[seat - 1]];

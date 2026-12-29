@@ -15,7 +15,7 @@
     <div class="topbar-inner">
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">♣</span><span>Lugar à Mesa</span></a>
       <div class="top-actions">
-        <button id="help-open" class="help-button" type="button" aria-label="Como jogar"><span aria-hidden="true">?</span><span>Como jogar</span></button>
+        <button id="help-open" class="help-button" type="button" aria-label="Tutorial"><span aria-hidden="true">?</span><span>Tutorial</span></button>
         <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Som de abertura" aria-pressed="true"><span aria-hidden="true">♪</span></button>
         <span id="version" class="version"></span>
       </div>
@@ -41,6 +41,10 @@
         </div>
 
         <section class="player-area" aria-label="Sua mão">
+          <aside id="tutorial-tip" class="tutorial-tip" aria-label="Dica do tutorial" hidden>
+            <p role="status" aria-atomic="true"><strong id="tutorial-tip-title"></strong><span id="tutorial-tip-message"></span></p>
+            <button id="tutorial-stop" type="button" aria-label="Encerrar tutorial" title="Encerrar tutorial">×</button>
+          </aside>
           <div class="player-line">
             <div class="player-title" data-seat="0"><span class="player-marker" aria-hidden="true">♠</span><div><strong>Você</strong><span id="player-role"></span></div></div>
             <div class="player-controls">
@@ -86,7 +90,15 @@
         <div><dt>Troque entre mãos</dt><dd>Presidente e Miserável trocam duas cartas. Vice e Pobre também trocam duas. Governador e Apertado trocam uma. Quem terminou abaixo entrega as mais fortes. Depois da troca, o Presidente abre a mão.</dd></div>
         <div><dt>Ritmo da mesa</dt><dd>Clique no controle de ritmo ou pressione R para acelerar a distribuição, as trocas e as jogadas dos rivais.</dd></div>
       </dl>
-      <button class="button button-gold" value="close">Entendi</button>
+      <div class="move-actions"><button class="button button-quiet" value="close">Voltar</button><button id="tutorial-toggle" class="button button-gold" value="tutorial">Ativar tutorial</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="tutorial-choice" class="dialog" aria-labelledby="tutorial-choice-title" aria-describedby="tutorial-choice-copy">
+    <form method="dialog" class="dialog-body">
+      <h2 id="tutorial-choice-title">Você já sabe jogar Presidente?</h2>
+      <p id="tutorial-choice-copy">Lia e Beto estão à mesa. Você pode aprender as regras enquanto joga a primeira mão.</p>
+      <div class="move-actions tutorial-choice-actions"><button class="button button-quiet" value="off">Já sei, quero jogar</button><button class="button button-gold" value="guided">Quero aprender</button></div>
     </form>
   </dialog>
 

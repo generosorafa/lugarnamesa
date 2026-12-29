@@ -2,6 +2,7 @@ import { VERSION } from './version.js';
 import { CHARACTERS, DIFFICULTIES, HANDS_PER_TABLE, PLAYER, TABLES, seatName } from './tables.js';
 import { LEGACY_RULES, cardFace, completeExchange, computerTurn, handNumber, newGame, nextHand, playIssue, playerExchange, qualified, restorableGame, roleFor, settleHighestPile, sortedHand, takeTurn } from './game.js';
 import { FAST_RATE, flyCards } from './motion.js';
+import { restoreTutorial, tutorialEnabled, tutorialFinished, tutorialTip } from './tutorial.js';
 
 const STORAGE = 'lugar-a-mesa:1';
 const el = id => document.getElementById(id);
@@ -23,7 +24,7 @@ renderSound();
 renderPace();
 
 function readProgress() {
-  const initial = { stage: 0, level: 1, unlocked: 0, won: [], sound: true, fast: false, game: null };
+  const initial = { stage: 0, level: 1, unlocked: 0, won: [], sound: true, fast: false, tutorial: 'ask', game: null };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE));
     if (!saved || saved.schema !== 1) return initial;
@@ -34,7 +35,8 @@ function readProgress() {
     const storedGame = saved.game?.stage === stage ? { ...saved.game, rules: saved.game.rules ?? LEGACY_RULES } : null;
     const game = restorableGame(storedGame) ? storedGame : null;
     if (game) settleHighestPile(game);
-    return { stage, level, unlocked, won, sound: saved.sound !== false, fast: saved.fast === true, game };
+    const tutorial = restoreTutorial(saved.tutorial, game, unlocked);
+    return { stage, level, unlocked, won, sound: saved.sound !== false, fast: saved.fast === true, tutorial, game };
   } catch {
     return initial;
   }
@@ -171,6 +173,23 @@ function renderTable() {
   if (pileKey && pileKey !== lastPile) animateCards(el('table-center').querySelectorAll('.pile .card'), 0);
   lastPile = pileKey;
   el('toast').textContent = tableNote(game);
+  renderTutorial();
+}
+
+function renderTutorial() {
+  const enabled = tutorialEnabled(state.tutorial);
+  el('tutorial-toggle').textContent = enabled ? 'Encerrar tutorial' : 'Ativar tutorial';
+  el('tutorial-tip').hidden = !enabled || !!presentation;
+  if (el('tutorial-tip').hidden) return;
+  const { title, message } = tutorialTip(state.game);
+  if (el('tutorial-tip-title').textContent !== title) el('tutorial-tip-title').textContent = title;
+  if (el('tutorial-tip-message').textContent !== message) el('tutorial-tip-message').textContent = message;
+}
+
+function setTutorial(mode) {
+  state.tutorial = mode;
+  saveProgress();
+  renderTutorial();
 }
 
 function animateCards(cards, stagger) {
@@ -375,6 +394,12 @@ function openTable(stage) {
 }
 
 function start() {
+  if (state.tutorial === 'ask') {
+    const dialog = el('tutorial-choice');
+    dialog.returnValue = '';
+    dialog.showModal();
+    return;
+  }
   playOpening();
   state.game = newGame(state.stage, state.level);
   selected.clear();
@@ -412,6 +437,7 @@ async function submitExchange() {
     if (center >= handRect.left && center <= handRect.right) ownCards.set(Number(button.dataset.card), rect);
   }
   if (!completeExchange(game, [...selected])) return;
+  if (tutorialFinished(state.tutorial, game)) state.tutorial = 'off';
   selected.clear();
   presentation = { kind: 'returning', title: 'Devolução das cartas', message: '', hand };
   saveProgress();
@@ -492,9 +518,28 @@ el('difficulty').addEventListener('click', event => {
   el('difficulty').querySelector(`[data-level="${level}"]`)?.focus({ preventScroll: true });
 });
 
+el('tutorial-choice').addEventListener('close', () => {
+  const choice = el('tutorial-choice').returnValue;
+  if (choice !== 'guided' && choice !== 'off') return;
+  setTutorial(choice);
+  start();
+});
 el('help-open').addEventListener('click', () => {
-  el('help').showModal();
+  const dialog = el('help');
+  dialog.returnValue = 'close';
+  dialog.showModal();
   queueComputer();
+});
+el('help').addEventListener('close', () => {
+  if (el('help').returnValue === 'tutorial') {
+    const firstHand = state.stage === 0 && (!state.game || state.game.history.length === 0);
+    setTutorial(tutorialEnabled(state.tutorial) ? 'off' : firstHand ? 'guided' : 'manual');
+  }
+  queueComputer();
+});
+el('tutorial-stop').addEventListener('click', () => {
+  setTutorial('off');
+  el('help-open').focus({ preventScroll: true });
 });
 el('sound-toggle').addEventListener('click', () => {
   state.sound = !state.sound;
@@ -508,7 +553,6 @@ el('sound-toggle').addEventListener('click', () => {
   renderSound();
   saveProgress();
 });
-el('help').addEventListener('close', queueComputer);
 el('pace').addEventListener('click', togglePace);
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.key.toLowerCase() !== 'r' || document.querySelector('dialog[open]')) return;
