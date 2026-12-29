@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { completeExchange, computerTurn, deal, newGame, nextHand, playIssue, playerExchange, qualified, rankOf, restorableGame, takeTurn } from '../public/game.js';
+
+const unchangedOrder = size => size - 1;
+
+test('distribui a ordem completa sem substituir cartas, com sobras após quem distribui', () => {
+  const hands = deal(3, 0, unchangedOrder);
+  assert.deepEqual(hands.map(cards => cards.length), [17, 18, 17]);
+  assert.deepEqual(hands[1], Array.from({ length: 18 }, (_, index) => index * 3));
+  for (const seats of [3, 4, 5, 6, 7]) {
+    const dealt = deal(seats, 0);
+    assert.equal(new Set(dealt.flat()).size, seats >= 6 ? 104 : 52);
+    assert.ok(Math.max(...dealt.map(cards => cards.length)) - Math.min(...dealt.map(cards => cards.length)) <= 1);
+  }
+});
+
+test('aceita cópias de baralhos distintos e exige uma combinação maior do mesmo tamanho', () => {
+  const hand = [0, 13, 26, 39, 52, 1, 53];
+  assert.equal(playIssue(hand, null, [0, 52]), '');
+  assert.match(playIssue(hand, null, [0, 13, 26, 39, 52]), /quatro/);
+  assert.match(playIssue(hand, { cards: [0, 13] }, [0, 52]), /mais alto/);
+  assert.match(playIssue(hand, { cards: [0, 13] }, [1]), /2 cartas/);
+  assert.equal(playIssue(hand, { cards: [0, 13] }, [1, 53]), '');
+});
+
+test('quando o autor bate e os outros passam, o próximo lugar com cartas abre', () => {
+  const game = { phase: 'playing', hands: [[2], [0, 1], [13, 14]], turn: 0, finished: [], passed: [], discard: [], pile: null, history: [] };
+  assert.equal(takeTurn(game, 0, [2]), '');
+  assert.deepEqual(game.finished, [0]);
+  assert.equal(takeTurn(game, 1, []), '');
+  assert.equal(takeTurn(game, 2, []), '');
+  assert.equal(game.turn, 1);
+  assert.equal(game.pile, null);
+  assert.deepEqual(game.passed, []);
+  assert.equal(takeTurn(game, 1, [0]), '');
+  assert.equal(takeTurn(game, 2, [14]), '');
+  assert.equal(takeTurn(game, 1, []), '');
+  assert.equal(takeTurn(game, 2, [13]), '');
+  assert.deepEqual(game.finished, [0, 2, 1]);
+  assert.equal(game.phase, 'hand-end');
+});
+
+test('troca de sete lugares respeita o Apertado e conserva cartas e tamanhos', () => {
+  const game = newGame(4, 1, unchangedOrder);
+  game.history = [[0, 1, 2, 3, 4, 5, 6]];
+  game.phase = 'hand-end';
+  assert.equal(nextHand(game, unchangedOrder), true);
+  assert.equal(restorableGame(JSON.parse(JSON.stringify(game))), true);
+  assert.deepEqual(game.exchange.map(({ upper, lower, count }) => [upper, lower, count]), [[0, 6, 2], [1, 5, 2], [2, 4, 1]]);
+  const pair = playerExchange(game);
+  const before = game.hands.map(hand => hand.length);
+  const neutral = [...game.hands[3]];
+  assert.equal(completeExchange(game, pair.gift), false);
+  const returnCards = [...game.hands[0]].sort((a, b) => rankOf(b) - rankOf(a)).slice(0, 2);
+  assert.equal(completeExchange(game, returnCards), true);
+  assert.deepEqual(game.hands.map(hand => hand.length), before);
+  assert.deepEqual(game.hands[3], neutral);
+  assert.equal(new Set(game.hands.flat()).size, 104);
+  assert.ok(pair.gift.every(card => game.hands[0].includes(card)));
+  assert.equal(restorableGame(JSON.parse(JSON.stringify(game))), true);
+});
+
+test('todas as mesas encerram três mãos e salvam a classificação', () => {
+  for (const stage of [0, 1, 2, 3, 4]) {
+    for (const level of [0, 1, 2]) {
+      const game = newGame(stage, level);
+      for (let hand = 0; hand < 3; hand++) {
+        if (game.phase === 'hand-end') nextHand(game);
+        if (game.phase === 'exchange') {
+          const humanChooses = playerExchange(game)?.upper === 0;
+          assert.equal(completeExchange(game, humanChooses ? game.hands[0].slice(0, playerExchange(game).count) : []), true);
+        }
+        let turns = 0;
+        while (game.phase === 'playing') {
+          assert.ok(++turns < 750);
+          const cards = game.turn === 0 ? (game.pile ? [] : [game.hands[0][0]]) : computerTurn(game);
+          assert.equal(takeTurn(game, game.turn, cards), '');
+        }
+        assert.equal(restorableGame(JSON.parse(JSON.stringify(game))), true);
+        assert.equal(game.finished.length, stage + 3);
+      }
+      assert.equal(game.phase, 'stage-end');
+      assert.equal(game.history.length, 3);
+      assert.equal(qualified(game), game.history.some(order => order[0] === 0));
+    }
+  }
+});
+
+test('rejeita uma partida salva com a vez em um lugar que já passou', () => {
+  const game = newGame(0, 1, unchangedOrder);
+  takeTurn(game, game.turn, [game.hands[game.turn][0]]);
+  assert.equal(restorableGame(game), true);
+  game.passed.push(game.turn);
+  assert.equal(restorableGame(game), false);
+});

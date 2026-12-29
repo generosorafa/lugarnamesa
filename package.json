@@ -1,0 +1,9 @@
+{
+  "name": "lugar-a-mesa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test"
+  }
+}

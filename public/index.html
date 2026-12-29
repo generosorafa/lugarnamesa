@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11251e">
+  <meta name="description" content="Sente-se com os vizinhos e dispute o cargo de Presidente neste jogo solo de cartas.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Lugar à Mesa</title>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">♣</span><span>Lugar à Mesa</span></a>
+      <div class="top-actions">
+        <button id="help-open" class="help-button" type="button"><span aria-hidden="true">?</span><span>Como jogar</span></button>
+        <span id="version" class="version"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <header class="page-heading">
+      <div>
+        <p id="stage-counter" class="eyebrow"></p>
+        <h1 id="table-name">Mesa da Esquina</h1>
+      </div>
+      <p id="table-meta" class="table-meta"></p>
+    </header>
+
+    <div class="game-layout">
+      <section id="game-surface" class="game-surface" aria-label="Mesa de jogo">
+        <div class="felt">
+          <span id="round" class="round-label"></span>
+          <div id="opponents" class="opponents"></div>
+          <div id="table-center" class="table-center"></div>
+          <p id="toast" class="table-note" role="status" aria-live="polite"></p>
+        </div>
+
+        <section class="player-area" aria-label="Sua mão">
+          <div class="player-line">
+            <div class="player-title"><span class="player-marker" aria-hidden="true">♠</span><div><strong>Você</strong><span id="player-role"></span></div></div>
+            <div id="hand-meta" class="hand-meta"></div>
+          </div>
+          <div id="hand" class="hand"></div>
+          <div id="move-bar" class="move-bar" hidden>
+            <p id="move-hint" class="move-hint" aria-live="polite"></p>
+            <div class="move-actions"><button id="pass" class="button button-quiet" type="button">Passar</button><button id="play" class="button button-gold" type="button">Jogar</button></div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="sidebar" aria-label="Campanha e dificuldade">
+        <section class="side-card">
+          <header class="side-heading"><span class="side-icon" aria-hidden="true">♧</span><h2>Sua campanha</h2></header>
+          <ol id="campaign" class="campaign"></ol>
+        </section>
+
+        <section class="side-card difficulty-card">
+          <h2>Dificuldade</h2>
+          <div id="difficulty" class="difficulty" role="group" aria-label="Dificuldade"></div>
+          <p id="difficulty-note" class="difficulty-note"></p>
+        </section>
+
+        <p id="save-status" class="save-status"><span aria-hidden="true">◈</span> Seu progresso fica neste navegador.</p>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="help" class="dialog" aria-labelledby="help-title">
+    <form method="dialog" class="dialog-body">
+      <button class="dialog-close" value="close" aria-label="Fechar regras">×</button>
+      <h2 id="help-title">Como jogar</h2>
+      <p>Bata antes dos outros para se tornar Presidente. Faça isso em ao menos uma das três mãos para liberar a próxima mesa.</p>
+      <dl class="rules">
+        <div><dt>Abra ou cubra</dt><dd>Jogue de uma a quatro cartas do mesmo valor. Para cobrir, jogue a mesma quantidade com um valor maior.</dd></div>
+        <div><dt>Ordem das cartas</dt><dd class="rank-line">3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · J · Q · K · A · 2</dd></div>
+        <div><dt>Passe se quiser</dt><dd>Quem passa espera a próxima sequência. Se todo mundo passar, a última pessoa a jogar abre. Se ela bateu, abre quem tem cartas no lugar seguinte.</dd></div>
+        <div><dt>Troque entre mãos</dt><dd>Presidente e Miserável trocam duas cartas. Vice e Pobre também trocam duas. Governador e Apertado trocam uma. Quem terminou abaixo entrega as mais fortes.</dd></div>
+      </dl>
+      <button class="button button-gold" value="close">Entendi</button>
+    </form>
+  </dialog>
+
+  <dialog id="switch-table" class="dialog" aria-labelledby="switch-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="switch-title">Trocar de mesa?</h2>
+      <p>A partida atual termina e as mesas que você já liberou continuam disponíveis.</p>
+      <div class="move-actions"><button class="button button-quiet" value="cancel">Ficar aqui</button><button class="button button-gold" value="switch">Trocar de mesa</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
