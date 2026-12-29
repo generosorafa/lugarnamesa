@@ -1,6 +1,7 @@
 import { VERSION } from './version.js';
 import { CHARACTERS, DIFFICULTIES, HANDS_PER_TABLE, PLAYER, TABLES, seatName } from './tables.js';
-import { LEGACY_RULES, cardFace, completeExchange, computerTurn, handNumber, newGame, nextHand, playIssue, playerExchange, qualified, restorableGame, roleFor, sortedHand, takeTurn } from './game.js';
+import { LEGACY_RULES, cardFace, completeExchange, computerTurn, handNumber, newGame, nextHand, playIssue, playerExchange, qualified, restorableGame, roleFor, settleHighestPile, sortedHand, takeTurn } from './game.js';
+import { FAST_RATE, flyCards } from './motion.js';
 
 const STORAGE = 'lugar-a-mesa:1';
 const el = id => document.getElementById(id);
@@ -14,13 +15,15 @@ let lastShownRound;
 let lastPile = '';
 let note = '';
 let openingPlayed = false;
+let presentation;
 
 document.title = `Lugar à Mesa · beta ${VERSION}`;
 el('version').textContent = `Beta ${VERSION}`;
 renderSound();
+renderPace();
 
 function readProgress() {
-  const initial = { stage: 0, level: 1, unlocked: 0, won: [], sound: true, game: null };
+  const initial = { stage: 0, level: 1, unlocked: 0, won: [], sound: true, fast: false, game: null };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE));
     if (!saved || saved.schema !== 1) return initial;
@@ -30,7 +33,8 @@ function readProgress() {
     const won = Array.isArray(saved.won) ? [...new Set(saved.won.filter(entry => Number.isInteger(entry) && entry >= 0 && entry <= unlocked))] : [];
     const storedGame = saved.game?.stage === stage ? { ...saved.game, rules: saved.game.rules ?? LEGACY_RULES } : null;
     const game = restorableGame(storedGame) ? storedGame : null;
-    return { stage, level, unlocked, won, sound: saved.sound !== false, game };
+    if (game) settleHighestPile(game);
+    return { stage, level, unlocked, won, sound: saved.sound !== false, fast: saved.fast === true, game };
   } catch {
     return initial;
   }
@@ -40,6 +44,20 @@ function renderSound() {
   const button = el('sound-toggle');
   button.setAttribute('aria-pressed', String(state.sound));
   button.title = state.sound ? 'Desativar som' : 'Ativar som';
+}
+
+function renderPace() {
+  el('pace').setAttribute('aria-pressed', String(state.fast));
+  el('pace-label').textContent = state.fast ? 'Ritmo rápido' : 'Ritmo normal';
+}
+
+function togglePace() {
+  state.fast = !state.fast;
+  const flights = el('card-flights').getAnimations?.({ subtree: true }) ?? [];
+  for (const animation of flights) animation.updatePlaybackRate(state.fast ? FAST_RATE : 1);
+  renderPace();
+  saveProgress();
+  queueComputer();
 }
 
 function playOpening() {
@@ -79,13 +97,13 @@ function renderOpponents() {
   el('opponents').innerHTML = players.map((person, index) => {
     const seat = index + 1;
     const character = CHARACTERS[person];
-    const active = game?.phase === 'playing' && game.turn === seat;
+    const active = !presentation && game?.phase === 'playing' && game.turn === seat;
     const isOut = game?.finished.includes(seat) && game.hands[seat].length === 0;
     const count = game?.hands[seat].length;
     const role = game ? roleFor(game, seat) : character.detail;
     const countLabel = isOut ? 'Bateu' : count === 1 ? '1 carta' : `${count} cartas`;
-    return `<div class="opponent${active ? ' opponent-active' : ''}${isOut ? ' opponent-out' : ''}">
-      <div class="opponent-portrait">${portrait(character)}${game ? `<span class="opponent-count">${countLabel}</span>` : ''}</div>
+    return `<div class="opponent${active ? ' opponent-active' : ''}${isOut ? ' opponent-out' : ''}" data-seat="${seat}">
+      <div class="opponent-portrait">${portrait(character)}${game && presentation?.kind !== 'deal' ? `<span class="opponent-count">${countLabel}</span>` : ''}</div>
       <strong>${character.name}</strong><small>${role || 'Sem cargo'}</small>
     </div>`;
   }).join('');
@@ -108,10 +126,9 @@ function displayExchange(game) {
   if (!pair) return `<div class="center-copy"><h2>Troca de cargos</h2><p>Você está Neutro. ${opener}</p></div><button type="button" class="button button-gold" data-action="exchange">Continuar</button>`;
   const receives = pair.upper === PLAYER;
   const partner = seatName(game.stage, receives ? pair.lower : pair.upper);
-  const cards = receives ? pair.gift : pair.returned;
-  const out = receives ? '' : `<p>Você entrega ${pair.gift.map(card => { const face = cardFace(card); return `${face.rank}${face.symbol}`; }).join(' e ')}.</p>`;
-  return `<div class="center-copy"><h2>Troca de cargos</h2><p>${partner} entrega ${receives ? 'as cartas abaixo para você' : 'as cartas de devolução'}.</p>${out}<p>${opener}</p></div>
-    <div class="pile exchange-pile">${cards.map(card => cardMarkup(card)).join('')}</div>
+  const explanation = receives ? `Você recebe de ${partner} e escolhe o que devolver.` : `Você entrega ${pair.gift.length === 1 ? 'a carta mais alta' : 'as cartas mais altas'} a ${partner}.`;
+  return `<div class="center-copy"><h2>Troca de cargos</h2><p>${explanation}</p><p>${opener}</p></div>
+    <div class="pile exchange-pile">${pair.gift.map(card => cardMarkup(card)).join('')}</div>
     ${receives ? '' : '<button type="button" class="button button-gold" data-action="exchange">Confirmar troca</button>'}`;
 }
 
@@ -131,7 +148,8 @@ function displayPlay(game) {
   const title = human ? 'Sua vez' : `Vez de ${seatName(game.stage, game.turn)}`;
   const pile = game.pile;
   const demand = pile ? (pile.cards.length === 1 ? 'Cubra com uma carta mais alta.' : `Cubra com ${pile.cards.length} cartas de valor maior.`) : 'A mesa está aberta.';
-  const last = pile ? `<div class="pile">${pile.cards.map(card => cardMarkup(card)).join('')}</div><p class="pile-label">${seatName(game.stage, pile.seat)} na mesa</p>` : '<span class="open-table" aria-hidden="true">♣</span>';
+  const recent = pile ?? (game.last?.highest ? { seat: game.last.seat, cards: game.discard.slice(-game.last.count) } : null);
+  const last = recent ? `<div class="pile${pile ? '' : ' pile-closed'}">${recent.cards.map(card => cardMarkup(card)).join('')}</div><p class="pile-label">${pile ? `${seatName(game.stage, recent.seat)} na mesa` : 'Sequência encerrada'}</p>` : '<span class="open-table" aria-hidden="true">♣</span>';
   const finished = game.finished.includes(PLAYER);
   return `<div class="center-copy"><h2>${title}</h2><p>${human ? demand : finished ? 'Você bateu. A mesa decide os outros cargos.' : demand}</p></div>${last}
     ${finished ? '<button type="button" class="button button-quiet" data-action="finish">Ver resultado</button>' : ''}`;
@@ -140,13 +158,16 @@ function displayPlay(game) {
 function renderTable() {
   const { game } = state;
   el('game-surface').dataset.phase = game?.phase ?? 'ready';
+  el('game-surface').dataset.presentation = presentation?.kind ?? '';
   el('round').textContent = game ? `Mão ${handNumber(game)} de ${HANDS_PER_TABLE}` : 'Partida solo';
   renderOpponents();
-  el('table-center').innerHTML = !game ? displayReady()
+  el('table-center').innerHTML = presentation
+    ? `<div class="center-copy"><h2>${presentation.title}</h2></div><span id="presentation-center" class="open-table" aria-hidden="true">♣</span>`
+    : !game ? displayReady()
     : game.phase === 'exchange' ? displayExchange(game)
     : game.phase === 'playing' ? displayPlay(game)
     : displayResult(game);
-  const pileKey = game?.pile ? `${handNumber(game)}:${game.pile.cards.join(',')}` : '';
+  const pileKey = !game || presentation ? '' : game.pile ? `${handNumber(game)}:${game.pile.cards.join(',')}` : game.last?.highest ? `closed:${game.discard.length}` : '';
   if (pileKey && pileKey !== lastPile) animateCards(el('table-center').querySelectorAll('.pile .card'), 0);
   lastPile = pileKey;
   el('toast').textContent = tableNote(game);
@@ -161,8 +182,10 @@ function animateCards(cards, stagger) {
 }
 
 function tableNote(game) {
+  if (presentation) return presentation.message;
   if (note) return note;
-  if (game?.rules === LEGACY_RULES && (game.phase === 'playing' || game.phase === 'exchange')) return 'A ordem nova vale na próxima mão. Esta conserva as regras da beta 0.001.';
+  if (game?.phase === 'playing' && game.last?.highest) return `${cardFace(game.discard.at(-1)).rank === 'A' ? 'O Ás' : 'O 2'} encerrou a sequência.`;
+  if (game?.rules === LEGACY_RULES && (game.phase === 'playing' || game.phase === 'exchange')) return 'A ordem nova vale na próxima mão. Esta conserva a ordem da beta 0.001.';
   if (game?.phase !== 'playing' || !game.last) return '';
   if (game.last.type === 'exchange') return 'Trocas concluídas.';
   const subject = seatName(game.stage, game.last.seat);
@@ -174,17 +197,18 @@ function tableNote(game) {
 function renderHand() {
   const { game } = state;
   const hand = el('hand');
-  const cards = game ? sortedHand(game.hands[PLAYER], game.rules) : [];
+  const dealing = presentation?.kind === 'deal';
+  const cards = game && !dealing ? sortedHand(presentation?.hand ?? game.hands[PLAYER], game.rules) : [];
   const betweenHands = game && ['hand-end', 'stage-end'].includes(game.phase);
-  const myExchange = game?.phase === 'exchange' && playerExchange(game)?.upper === PLAYER;
-  const canSelect = game?.phase === 'playing' || myExchange;
+  const myExchange = !presentation && game?.phase === 'exchange' && playerExchange(game)?.upper === PLAYER;
+  const canSelect = !presentation && (game?.phase === 'playing' || myExchange);
   const role = game ? roleFor(game, PLAYER) : '';
   el('player-role').textContent = role || 'Sem cargo';
-  el('game-surface').classList.toggle('human-turn', game?.phase === 'playing' && game.turn === PLAYER);
-  el('hand-meta').textContent = cards.length ? `${cards.length} ${cards.length === 1 ? 'carta' : 'cartas'}` : game ? 'Mão vazia' : '';
+  el('game-surface').classList.toggle('human-turn', !presentation && game?.phase === 'playing' && game.turn === PLAYER);
+  el('hand-meta').textContent = dealing ? '' : cards.length ? `${cards.length} ${cards.length === 1 ? 'carta' : 'cartas'}` : game ? 'Mão vazia' : '';
   const markup = cards.length && !betweenHands
     ? cards.map(card => cardMarkup(card, canSelect)).join('')
-    : `<p class="hand-empty">${!game ? 'Suas cartas aparecem aqui.' : betweenHands && cards.length ? 'As cartas restantes voltam ao baralho.' : 'Você bateu.'}</p>`;
+    : `<p class="hand-empty">${dealing ? 'Recebendo as cartas…' : !game ? 'Suas cartas aparecem aqui.' : betweenHands && cards.length ? 'As cartas restantes voltam ao baralho.' : 'Você bateu.'}</p>`;
   if (markup !== handMarkup) {
     const scroll = hand.scrollLeft;
     const focus = hand.contains(document.activeElement) ? document.activeElement.dataset.card : null;
@@ -200,13 +224,13 @@ function renderHand() {
   for (const button of hand.querySelectorAll('[data-card]')) button.setAttribute('aria-pressed', String(selected.has(Number(button.dataset.card))));
 
   const moveBar = el('move-bar');
-  moveBar.hidden = game?.phase !== 'playing' && !myExchange;
+  moveBar.hidden = !!presentation || (game?.phase !== 'playing' && !myExchange);
   if (moveBar.hidden) return;
   const passButton = el('pass');
   const playButton = el('play');
   const onTurn = game.turn === PLAYER && game.phase === 'playing';
   const issue = onTurn && selected.size ? playIssue(game.hands[PLAYER], game.pile, [...selected], game.rules) : '';
-  passButton.hidden = myExchange;
+  passButton.hidden = myExchange || !game.pile;
   passButton.disabled = !onTurn || !game.pile;
   playButton.textContent = myExchange ? 'Devolver' : 'Jogar';
   playButton.disabled = myExchange ? selected.size !== playerExchange(game).count : !onTurn || !selected.size || !!issue;
@@ -253,8 +277,9 @@ function botPending() {
 
 function queueComputer() {
   clearTimeout(timer);
-  if (!botPending() || document.hidden || document.querySelector('dialog[open]')) return;
+  if (presentation || !botPending() || document.hidden || document.querySelector('dialog[open]')) return;
   const game = state.game;
+  const pause = game.finished.includes(PLAYER) ? 430 : 720;
   timer = setTimeout(() => {
     if (state.game !== game || !botPending()) return;
     note = '';
@@ -264,7 +289,78 @@ function queueComputer() {
     renderHand();
     if (game.phase === 'stage-end') renderSidebar();
     queueComputer();
-  }, game.finished.includes(PLAYER) ? 230 : 440);
+  }, state.fast ? Math.round(pause / FAST_RATE) : pause);
+}
+
+function seatElement(seat) {
+  return el('game-surface').querySelector(`[data-seat="${seat}"]`);
+}
+
+function seatRect(seat) {
+  return seatElement(seat).querySelector('.portrait, .player-marker').getBoundingClientRect();
+}
+
+function focusNextAction() {
+  if (document.querySelector('dialog[open]')) return;
+  (el('table-center').querySelector('button') || el('hand').querySelector('[data-card]'))?.focus({ preventScroll: true });
+}
+
+async function presentTransfers(game, returning, ownCards = new Map()) {
+  const layer = el('card-flights');
+  for (const pair of game.exchange) {
+    const from = returning ? pair.upper : pair.lower;
+    const to = returning ? pair.lower : pair.upper;
+    const cards = returning ? pair.returned : pair.gift;
+    const seeFaces = from === PLAYER || to === PLAYER;
+    const source = seatElement(from);
+    const target = seatElement(to);
+    source.dataset.transfer = 'from';
+    target.dataset.transfer = 'to';
+    const quantity = cards.length === 1 ? '1 carta' : `${cards.length} cartas`;
+    const destination = to === PLAYER ? 'você' : seatName(game.stage, to);
+    el('toast').textContent = `${seatName(game.stage, from)} ${returning ? 'devolve' : 'entrega'} ${quantity} a ${destination}.`;
+    try {
+      const fromRect = seatRect(from);
+      const toRect = seatRect(to);
+      await flyCards(layer, cards.map((card, index) => ({
+        from: from === PLAYER ? ownCards.get(card) ?? fromRect : fromRect,
+        to: toRect,
+        face: seeFaces ? cardMarkup(card) : '',
+        delay: index * 95,
+        offset: (index - (cards.length - 1) / 2) * 18,
+      })), state.fast);
+    } finally {
+      delete source.dataset.transfer;
+      delete target.dataset.transfer;
+    }
+  }
+}
+
+async function presentHand(deal, focus) {
+  const { game } = state;
+  try {
+    if (deal) {
+      presentation = { kind: 'deal', title: 'Distribuindo as cartas', message: '' };
+      render();
+      const from = el('presentation-center').getBoundingClientRect();
+      const seats = game.hands.length;
+      const flights = Array.from({ length: seats * 2 }, (_, index) => ({
+        from,
+        to: seatRect((game.dealer + 1 + index) % seats),
+        delay: index * 85,
+      }));
+      await flyCards(el('card-flights'), flights, state.fast);
+    }
+    if (game.phase === 'exchange') {
+      presentation = { kind: 'receiving', title: 'Entrega das cartas fortes', message: '' };
+      render();
+      await presentTransfers(game, false);
+    }
+  } finally {
+    presentation = null;
+    render();
+    if (focus) focusNextAction();
+  }
 }
 
 function openTable(stage) {
@@ -284,11 +380,11 @@ function start() {
   selected.clear();
   note = '';
   saveProgress();
-  render();
-  el('hand').querySelector('[data-card]')?.focus({ preventScroll: true });
+  void presentHand(true, true);
 }
 
 function submitTurn(cards) {
+  if (presentation) return;
   const game = state.game;
   const error = takeTurn(game, PLAYER, cards);
   if (error) {
@@ -301,20 +397,38 @@ function submitTurn(cards) {
   render();
 }
 
-function submitExchange() {
+async function submitExchange() {
+  if (presentation) return;
   const game = state.game;
-  if (!completeExchange(game, [...selected])) return;
   const pair = playerExchange(game);
-  note = pair ? 'Sua troca foi concluída.' : 'Trocas concluídas.';
+  const leaving = pair?.lower === PLAYER ? pair.gift : [...selected];
+  const hand = game.hands[PLAYER].filter(card => !leaving.includes(card));
+  const handElement = el('hand');
+  const handRect = handElement.getBoundingClientRect();
+  const ownCards = new Map();
+  for (const button of handElement.querySelectorAll('[data-card][aria-pressed="true"]')) {
+    const rect = button.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    if (center >= handRect.left && center <= handRect.right) ownCards.set(Number(button.dataset.card), rect);
+  }
+  if (!completeExchange(game, [...selected])) return;
   selected.clear();
+  presentation = { kind: 'returning', title: 'Devolução das cartas', message: '', hand };
   saveProgress();
   render();
-  el('hand').querySelector('[data-card]')?.focus({ preventScroll: true });
+  try {
+    await presentTransfers(game, true, ownCards);
+  } finally {
+    presentation = null;
+    note = pair ? 'Sua troca foi concluída.' : 'Trocas concluídas.';
+    render();
+    focusNextAction();
+  }
 }
 
 el('hand').addEventListener('click', event => {
   const button = event.target.closest('[data-card]');
-  if (!button) return;
+  if (!button || presentation) return;
   const card = Number(button.dataset.card);
   if (selected.has(card)) selected.delete(card);
   else {
@@ -331,6 +445,7 @@ el('hand').addEventListener('click', event => {
 el('play').addEventListener('click', () => state.game.phase === 'exchange' ? submitExchange() : submitTurn([...selected]));
 el('pass').addEventListener('click', () => submitTurn([]));
 el('table-center').addEventListener('click', event => {
+  if (presentation) return;
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (action === 'start' || action === 'replay') start();
   if (action === 'exchange') submitExchange();
@@ -338,8 +453,7 @@ el('table-center').addEventListener('click', event => {
     note = '';
     selected.clear();
     saveProgress();
-    render();
-    (el('table-center').querySelector('button') || el('hand').querySelector('[data-card]'))?.focus({ preventScroll: true });
+    void presentHand(true, true);
   }
   if (action === 'next-table') openTable(state.stage + 1);
   if (action === 'finish') {
@@ -352,7 +466,7 @@ el('table-center').addEventListener('click', event => {
 
 el('campaign').addEventListener('click', event => {
   const button = event.target.closest('[data-stage]');
-  if (!button || button.disabled) return;
+  if (!button || button.disabled || presentation) return;
   const stage = Number(button.dataset.stage);
   if (stage === state.stage) return;
   if (state.game && state.game.phase !== 'stage-end') {
@@ -395,6 +509,13 @@ el('sound-toggle').addEventListener('click', () => {
   saveProgress();
 });
 el('help').addEventListener('close', queueComputer);
+el('pace').addEventListener('click', togglePace);
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.key.toLowerCase() !== 'r' || document.querySelector('dialog[open]')) return;
+  if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
+  togglePace();
+});
 document.addEventListener('visibilitychange', queueComputer);
 
-render();
+if (state.game?.phase === 'exchange') void presentHand(false, false);
+else render();

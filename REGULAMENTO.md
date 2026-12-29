@@ -1,6 +1,6 @@
 # Lugar à Mesa
 
-## Regulamento da beta 0.002
+## Regulamento da beta 0.003
 
 Uma pessoa joga contra vizinhos controlados pelo computador, começa numa mesa de três lugares e conquista espaço em mesas maiores. Em cada mão, o objetivo é se livrar das cartas. A ordem de chegada define os cargos, que influenciam a troca da mão seguinte.
 
@@ -42,7 +42,7 @@ As cartas baixas ou altas surgem pela ordem sorteada. As únicas obrigações de
 2. Para cobrir, jogue **a mesma quantidade de cartas de um valor estritamente maior**. Um par de Damas cobre um par de 8. Uma trinca de Reis pertence a uma sequência de trincas. Pares de mesmo valor empatam em força e só o valor superior cobre a jogada.
 3. O limite é **quatro cartas por jogada**, inclusive com dois baralhos. Quem tiver cinco Valetes pode jogar até quatro e fica com as demais para outra jogada.
 4. Numa sequência aberta, é possível passar mesmo tendo uma jogada válida. O passe vale até a sequência acabar. O turno pula quem passou e quem já bateu.
-5. Quando todas as outras pessoas que ainda têm cartas tiverem passado, a sequência termina. As cartas da mesa vão para o descarte. Quem fez a última jogada abre a próxima sequência se ainda tiver cartas. Se já bateu, abre o próximo lugar no sentido horário que ainda tiver cartas. Toda pessoa com cartas volta a participar dessa nova sequência.
+5. Quando a jogada for um Ás ou um grupo de Ases, a sequência termina na hora. Quando a jogada tiver outro valor, a sequência termina após o passe de todas as outras pessoas que ainda têm cartas. As cartas da mesa vão para o descarte. Quem fez a última jogada abre a próxima sequência se ainda tiver cartas. Se já bateu, abre o próximo lugar no sentido horário que ainda tiver cartas. Toda pessoa com cartas volta a participar dessa nova sequência.
 6. Uma ação inválida preserva a vez e as cartas disponíveis. A interface apresenta o motivo antes que a pessoa tente de novo.
 
 **Exemplo.** Lia abre com dois 5. Você passa. Beto cobre com dois 9 e ainda tem cartas. Lia passa. Beto abre outra sequência, e você volta a jogar. Se Beto tivesse batido com os 9, abriria o próximo lugar com cartas a partir do lugar dele, seguindo o sentido horário.
@@ -68,6 +68,7 @@ A troca ocorre antes da primeira jogada de cada mão que tenha uma classificaç�
 3. Quem recebe as cartas fortes pode vê-las antes de escolher a devolução. Pode devolver as mais baixas ou qualquer outra combinação da **mão original que acabou de receber na distribuição**, na quantidade exigida. Exemplo. O Presidente pode guardar um par baixo e devolver duas cartas um pouco mais altas e soltas.
 4. Cada pessoa termina a troca com a mesma quantidade que recebeu na distribuição. A mesa vê os cargos envolvidos e quantas cartas mudaram de mão. Os valores ficam visíveis apenas para as pessoas que participaram daquela troca.
 5. Depois de confirmar todas as devoluções, entram as mãos finais e o Presidente começa a primeira sequência. Toda a mesa espera a conclusão das trocas antes de jogar.
+6. A interface mostra primeiro o caminho das cartas fortes e depois o caminho da devolução. As cartas trocadas entre adversários aparecem de costas. A confirmação registra a troca inteira para permitir retomar a partida se a página for recarregada durante a animação.
 
 ## Campanha solo
 
@@ -116,6 +117,7 @@ O guia do Malandro, consultado na versão `1.0.0-beta.938`, mostra o adversário
 | Distribuir uma mão com várias cartas baixas ou três Ases | A mão vai à mesa como saiu. O mesmo vale em qualquer dificuldade, no tutorial e na revanche. |
 | Misturar dois baralhos e selecionar cinco cartas de um valor | As cópias são distintas, e a seleção de cinco é recusada. Um grupo válido de até quatro pode ser jogado na vez. |
 | Cobrir um par de 8 | Aceita um par de valor maior e preserva a vez diante de um par de 8, de uma trinca ou de valores misturados. |
+| Jogar um Ás ou um grupo de Ases | A sequência termina sem pedir passes. Se quem jogou ainda tem cartas, essa pessoa abre. Se bateu, abre o próximo lugar com cartas. |
 | Passar quando ainda seria possível cobrir | A pessoa espera a sequência seguinte. Todos que ainda têm cartas recuperam a vez na reabertura. |
 | Bater com a última jogada da sequência | A jogada pode ser coberta. Se ninguém cobrir, abre o próximo lugar com cartas depois de quem bateu. |
 | Restar uma única pessoa com cartas | Classificação completa imediata, com a pessoa restante em último. |

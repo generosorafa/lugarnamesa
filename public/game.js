@@ -143,6 +143,22 @@ function nextSeat(game, after, predicate) {
   return -1;
 }
 
+function closeSequence(game) {
+  const author = game.pile.seat;
+  game.turn = game.hands[author].length ? author : nextSeat(game, author, seat => game.hands[seat].length);
+  game.pile = null;
+  game.passed = [];
+  game.last.cleared = true;
+}
+
+export function settleHighestPile(game) {
+  if (game.phase !== 'playing' || !game.pile || rankOf(game.pile.cards[0], game.rules) !== RANKS.length - 1) return false;
+  const { seat, cards } = game.pile;
+  game.last = { type: 'play', seat, count: cards.length, wentOut: !game.hands[seat].length, highest: true };
+  closeSequence(game);
+  return true;
+}
+
 export function takeTurn(game, actor, selection) {
   if (game.phase !== 'playing' || game.turn !== actor) return 'Aguarde a sua vez.';
   const hand = game.hands[actor];
@@ -164,6 +180,7 @@ export function takeTurn(game, actor, selection) {
       game.phase = game.history.length === HANDS_PER_TABLE ? 'stage-end' : 'hand-end';
       return '';
     }
+    if (settleHighestPile(game)) return '';
   } else {
     game.passed.push(actor);
     game.last = { type: 'pass', seat: actor };
@@ -171,14 +188,8 @@ export function takeTurn(game, actor, selection) {
 
   const author = game.pile.seat;
   const next = nextSeat(game, actor, seat => seat !== author && game.hands[seat].length && !game.passed.includes(seat));
-  if (next !== -1) {
-    game.turn = next;
-  } else {
-    game.turn = game.hands[author].length ? author : nextSeat(game, author, seat => game.hands[seat].length);
-    game.pile = null;
-    game.passed = [];
-    game.last.cleared = true;
-  }
+  if (next !== -1) game.turn = next;
+  else closeSequence(game);
   return '';
 }
 
@@ -259,5 +270,6 @@ export function restorableGame(game) {
       if (!order || game.turn !== opener || game.discard.length || game.finished.length || JSON.stringify(game.exchange) !== JSON.stringify(exchangePlan(game.hands, order, game.rules))) return false;
     }
   } else if (game.turn !== null || game.pile !== null || game.finished.length !== seats || !game.history.length || !game.history.at(-1).every((seat, index) => seat === game.finished[index] && (game.hands[seat].length > 0) === (index === seats - 1)) || (game.phase === 'stage-end') !== (game.history.length === HANDS_PER_TABLE)) return false;
+  if (game.last?.highest && (game.last.type !== 'play' || !Number.isInteger(game.last.count) || game.last.count < 1 || game.last.count > 4 || game.discard.length < game.last.count || rankOf(game.discard.at(-1), game.rules) !== RANKS.length - 1)) return false;
   return game.last === null || (game.last && ['exchange', 'play', 'pass'].includes(game.last.type) && (game.last.type === 'exchange' || validSeat(game.last.seat)));
 }

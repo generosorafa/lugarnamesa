@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CURRENT_RULES, LEGACY_RULES, cardFace, completeExchange, computerTurn, deal, newGame, nextHand, playIssue, playerExchange, qualified, rankOf, restorableGame, takeTurn } from '../public/game.js';
+import { CURRENT_RULES, LEGACY_RULES, cardFace, completeExchange, computerTurn, deal, newGame, nextHand, playIssue, playerExchange, qualified, rankOf, restorableGame, settleHighestPile, takeTurn } from '../public/game.js';
 
 const unchangedOrder = size => size - 1;
 
@@ -65,6 +65,40 @@ test('quando o autor bate e os outros passam, o próximo lugar com cartas abre',
   assert.equal(takeTurn(game, 2, [13]), '');
   assert.deepEqual(game.finished, [0, 2, 1]);
   assert.equal(game.phase, 'hand-end');
+});
+
+test('o Ás encerra a sequência e devolve a abertura a quem o jogou', () => {
+  const game = { phase: 'playing', rules: CURRENT_RULES, hands: [[11, 12], [0, 1], [2, 3]], turn: 0, finished: [], passed: [2], discard: [10], pile: { seat: 1, cards: [10] }, history: [] };
+  assert.equal(takeTurn(game, 0, [11]), '');
+  assert.equal(game.pile, null);
+  assert.equal(game.turn, 0);
+  assert.deepEqual(game.passed, []);
+  assert.equal(game.last.highest, true);
+  assert.match(takeTurn(game, 0, []), /abrir/);
+  assert.equal(takeTurn(game, 0, [12]), '');
+  assert.equal(game.turn, 1);
+});
+
+test('um par de Ases fecha a sequência e o próximo lugar abre se o autor bateu', () => {
+  const game = { phase: 'playing', rules: CURRENT_RULES, hands: [[11, 24], [0, 13], [2, 15]], turn: 0, finished: [], passed: [1], discard: [10, 23], pile: { seat: 2, cards: [10, 23] }, history: [] };
+  assert.equal(takeTurn(game, 0, [11, 24]), '');
+  assert.equal(game.pile, null);
+  assert.equal(game.turn, 1);
+  assert.deepEqual(game.finished, [0]);
+  assert.deepEqual(game.passed, []);
+});
+
+test('retomar um save com Ás na mesa resolve a espera sem mudar as cartas', () => {
+  const game = newGame(0, 1, unchangedOrder);
+  game.hands = game.hands.map(hand => hand.filter(card => card !== 11));
+  game.discard = [11];
+  game.turn = 1;
+  game.pile = { seat: 0, cards: [11] };
+  assert.equal(restorableGame(game), true);
+  assert.equal(settleHighestPile(game), true);
+  assert.equal(game.turn, 0);
+  assert.deepEqual(game.discard, [11]);
+  assert.equal(restorableGame(game), true);
 });
 
 test('troca de sete lugares respeita o Apertado e conserva cartas e tamanhos', () => {

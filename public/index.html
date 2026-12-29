@@ -42,8 +42,11 @@
 
         <section class="player-area" aria-label="Sua mão">
           <div class="player-line">
-            <div class="player-title"><span class="player-marker" aria-hidden="true">♠</span><div><strong>Você</strong><span id="player-role"></span></div></div>
-            <div id="hand-meta" class="hand-meta"></div>
+            <div class="player-title" data-seat="0"><span class="player-marker" aria-hidden="true">♠</span><div><strong>Você</strong><span id="player-role"></span></div></div>
+            <div class="player-controls">
+              <span id="hand-meta" class="hand-meta"></span>
+              <button id="pace" class="pace-button" type="button" aria-label="Ritmo rápido" aria-pressed="false" aria-keyshortcuts="R" title="Alternar ritmo (R)"><span id="pace-label">Ritmo normal</span> <kbd aria-hidden="true">R</kbd></button>
+            </div>
           </div>
           <div id="hand" class="hand"></div>
           <div id="move-bar" class="move-bar" hidden>
@@ -51,6 +54,7 @@
             <div class="move-actions"><button id="pass" class="button button-quiet" type="button">Passar</button><button id="play" class="button button-gold" type="button">Jogar</button></div>
           </div>
         </section>
+        <div id="card-flights" class="card-flights" aria-hidden="true"></div>
       </section>
 
       <aside class="sidebar" aria-label="Campanha e dificuldade">
@@ -78,8 +82,9 @@
       <dl class="rules">
         <div><dt>Abra ou cubra</dt><dd>Jogue de uma a quatro cartas do mesmo valor. Para cobrir, jogue a mesma quantidade com um valor maior.</dd></div>
         <div><dt>Ordem das cartas</dt><dd class="rank-line">2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · J · Q · K · A</dd></div>
-        <div><dt>Passe se quiser</dt><dd>Quem passa espera a próxima sequência. Se todo mundo passar, a última pessoa a jogar abre. Se ela bateu, abre quem tem cartas no lugar seguinte.</dd></div>
+        <div><dt>Passe se quiser</dt><dd>Quem passa espera a próxima sequência. Um Ás fecha a sequência na hora, sem pedir passes. Quem fez a última jogada abre a próxima. Se bateu, abre o próximo lugar com cartas.</dd></div>
         <div><dt>Troque entre mãos</dt><dd>Presidente e Miserável trocam duas cartas. Vice e Pobre também trocam duas. Governador e Apertado trocam uma. Quem terminou abaixo entrega as mais fortes. Depois da troca, o Presidente abre a mão.</dd></div>
+        <div><dt>Ritmo da mesa</dt><dd>Clique no controle de ritmo ou pressione R para acelerar a distribuição, as trocas e as jogadas dos rivais.</dd></div>
       </dl>
       <button class="button button-gold" value="close">Entendi</button>
     </form>

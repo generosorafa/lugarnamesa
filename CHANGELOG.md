@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Beta 0.003
+
+- O Ás fecha a sequência automaticamente, inclusive em pares, trincas e quadras. A tela mostra quem joga a seguir sem pedir passes impossíveis.
+- Distribuição e primeiras jogadas com mais tempo para acompanhar. Nas trocas, a tela mostra a entrega e a devolução entre todos os pares envolvidos.
+- Controle de ritmo no jogo e atalho **R** no computador. A preferência é salva no navegador.
+
 ## Beta 0.002
 
 - O 2 passa a ser a carta mais baixa e o Ás, a mais forte.
@@ -12,4 +18,4 @@
 - Embaralhamento de todas as cartas a cada mão, partidas com um ou dois baralhos, jogadas de até quatro cartas e trocas por cargo.
 - Mesa para toque, mouse e teclado, guia de jogo, progresso local e versão visível no cabeçalho.
 
-Cada nova versão publicada incrementa o número de beta em `public/version.js` e ganha uma entrada aqui. A próxima é **0.003**. Os commits registram as mudanças do projeto entre essas versões.
+Cada nova versão publicada incrementa o número de beta em `public/version.js` e ganha uma entrada aqui. A próxima é **0.004**. Os commits registram as mudanças do projeto entre essas versões.
