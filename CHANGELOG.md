@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Beta 0.007
+
+- Lia e Beto aparecem como cartas de personagem na Cozinha, com um halo dourado e o selo Na vez para o rival ativo.
+- Retratos e movimentos respondem à jogada, ao passe e à batida. Cargo, quantidade de cartas e direção das trocas ficam junto ao personagem.
+- O cenário da Cozinha ganha menos destaque. A opção de movimento reduzido mantém retratos e selos de estado e suprime os movimentos.
+
 ## Beta 0.006
 
 - Cozinha em tela inteira com Lia e Beto integrados à ilustração. Os marcadores ao lado deles mostram cargo, cartas restantes e quem está com a vez.

@@ -3,7 +3,7 @@ import { CHARACTERS, DIFFICULTIES, HANDS_PER_TABLE, PLAYER, TABLES, seatName } f
 import { LEGACY_RULES, cardFace, completeExchange, computerTurn, handNumber, newGame, nextHand, playIssue, playerExchange, qualified, restorableGame, roleFor, settleHighestPile, sortedHand, takeTurn } from './game.js';
 import { FAST_RATE, flyCards } from './motion.js';
 import { restoreTutorial, tutorialEnabled, tutorialFinished, tutorialTip } from './tutorial.js';
-import { kitchenDialogue } from './kitchen.js';
+import { kitchenDialogue, kitchenReaction } from './kitchen.js';
 
 const STORAGE = 'lugar-a-mesa:1';
 const el = id => document.getElementById(id);
@@ -107,11 +107,18 @@ function renderOpponents() {
     const countLabel = isOut ? 'Bateu' : count === 1 ? '1 carta' : `${count} cartas`;
     if (TABLES[stage].scene === 'kitchen') {
       const countShown = game && presentation?.kind !== 'deal';
-      return `<div class="opponent${active ? ' opponent-active' : ''}${isOut ? ' opponent-out' : ''}" data-seat="${seat}">
+      const reaction = kitchenReaction(game, seat, !!presentation);
+      const status = active ? 'Na vez' : reaction === 'passed' ? 'Passou' : reaction === 'won' ? 'Bateu' : '';
+      const acted = !presentation && game?.last?.seat === seat;
+      return `<div class="opponent character-seat${active ? ' opponent-active' : ''}" data-seat="${seat}" data-character="${person}" data-reaction="${reaction}" data-acted="${acted}">
         <span class="seat-anchor" aria-hidden="true"></span>
-        <div class="seat-label">
-          <strong>${character.name}</strong>
-          <div class="seat-status">${game && role ? `<span>${role}</span>` : ''}${countShown ? `<span>${countLabel}</span>` : ''}</div>
+        <div class="character-card">
+          <span class="character-portrait" aria-hidden="true"></span>
+          ${status ? `<span class="character-badge">${status}</span>` : ''}
+          <div class="seat-label">
+            <strong>${character.name}</strong>
+            <div class="seat-status">${game && role ? `<span class="seat-role">${role}</span>` : ''}${countShown ? `<span class="seat-count">${isOut ? '0 cartas' : countLabel}</span>` : ''}</div>
+          </div>
         </div>
       </div>`;
     }
@@ -165,7 +172,13 @@ function displayPlay(game) {
   const kitchen = TABLES[game.stage].scene === 'kitchen';
   const demand = pile ? (pile.cards.length === 1 ? 'Cubra com uma carta mais alta.' : `Cubra com ${pile.cards.length} cartas de valor maior.`) : 'A mesa está aberta.';
   const recent = pile ?? (game.last?.highest ? { seat: game.last.seat, cards: game.discard.slice(-game.last.count) } : null);
-  const label = pile && kitchen ? `${combinationNames[pile.cards.length]} de ${cardFace(pile.cards[0]).rank} · ${seatName(game.stage, pile.seat)}` : pile ? `${seatName(game.stage, recent.seat)} na mesa` : 'Sequência encerrada';
+  let label = 'Sequência encerrada';
+  if (pile) {
+    const owner = seatName(game.stage, pile.seat);
+    const { rank, suit } = cardFace(pile.cards[0]);
+    const name = pile.cards.length === 1 ? `${rank} de ${suit}` : `${combinationNames[pile.cards.length]} de ${rank}`;
+    label = kitchen ? `${name} · ${owner}` : `${owner} na mesa`;
+  }
   const last = recent ? `<div class="played-cards"><div class="pile${pile ? '' : ' pile-closed'}">${recent.cards.map(card => cardMarkup(card)).join('')}</div><p class="pile-label">${label}</p></div>` : '';
   const finished = game.finished.includes(PLAYER);
   const copy = `<div class="center-copy"><h2>${title}</h2><p>${human ? demand : finished ? 'Você bateu. A mesa decide os outros cargos.' : demand}</p></div>`;

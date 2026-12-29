@@ -23,6 +23,16 @@ const lines = {
   },
 };
 
+export function kitchenReaction(game, seat, presenting) {
+  if (!game || presenting) return 'idle';
+  if (game.finished.includes(seat) && !game.hands[seat].length) return 'won';
+  if (game.phase !== 'playing') return 'idle';
+  const last = game.last?.seat === seat ? game.last.type : '';
+  if (last === 'play') return 'played';
+  if (last === 'pass' || game.passed.includes(seat)) return 'passed';
+  return game.turn === seat ? 'thinking' : 'idle';
+}
+
 export function kitchenDialogue(game, transfer) {
   if (!game) return { person: 'lia', text: lines.lia.welcome[0] };
   const shot = transfer ?? game.last;

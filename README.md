@@ -18,4 +18,4 @@ A versão exibida está em `public/version.js`. O [histórico de versões](CHANG
 
 ## Créditos
 
-A cena da Cozinha da Lia foi criada com ImageGen a partir da referência visual enviada para Lugar à Mesa. Ela está em `public/assets/cozinha-imersiva.webp`. Os estudos anteriores da cozinha e os retratos do elenco em `public/assets/` também foram criados com ImageGen. A vinheta original de abertura foi gerada com Sound. Fraunces e DM Sans são distribuídas com suas licenças SIL Open Font License em `public/assets/`.
+A cena e os retratos da Cozinha da Lia foram criados com ImageGen, com base nas referências visuais de Lugar à Mesa. As expressões das cartas de personagem estão em `public/assets/lia-beto-expressoes.webp`. A vinheta original de abertura foi gerada com Sound. Fraunces e DM Sans são distribuídas com suas licenças SIL Open Font License em `public/assets/`.

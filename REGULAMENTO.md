@@ -1,6 +1,6 @@
 # Lugar à Mesa
 
-## Regulamento da beta 0.006
+## Regulamento da beta 0.007
 
 Uma pessoa joga contra vizinhos controlados pelo computador, começa numa mesa de três lugares e conquista espaço em mesas maiores. Em cada mão, o objetivo é se livrar das cartas. A ordem de chegada define os cargos, que influenciam a troca da mão seguinte.
 

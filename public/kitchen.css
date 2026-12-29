@@ -70,32 +70,53 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
 .page:has([data-scene='kitchen']) .table-meta { display: none; }
 
 [data-scene='kitchen'] {
-  --felt-start: clamp(288px, 31.2vw, 550px);
   position: relative;
   isolation: isolate;
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   padding: 0 0 10px;
   border: 0;
   border-radius: 0;
-  background: #2c2018;
+  background: #161d19;
   box-shadow: none;
 }
 
-[data-scene='kitchen']::before {
+[data-scene='kitchen']::before,
+[data-scene='kitchen']::after {
   content: '';
   position: absolute;
+  pointer-events: none;
+}
+
+[data-scene='kitchen']::before {
+  z-index: -2;
+  inset: 0 0 auto;
+  height: min(560px, 65%);
+  background: url('./assets/cozinha-da-lia.webp') center 32% / cover no-repeat;
+  opacity: .38;
+  mask-image: linear-gradient(#000, #000 44%, transparent);
+}
+
+[data-scene='kitchen']::after {
   z-index: -1;
-  inset: 0;
+  inset: 28% 0 0;
+  width: min(100% - 40px, 1460px);
+  margin: 0 auto;
+  border: 1px solid #95755271;
+  border-radius: 36% 36% 18px 18px / 12% 12% 18px 18px;
   background:
-    linear-gradient(180deg, transparent 28%, #23170b08 45%, #22170eba 80%, #1c140f 100%),
-    url('./assets/cozinha-imersiva.webp') center top / min(100%, 1800px) auto no-repeat;
+    repeating-linear-gradient(44deg, #f7d9a204 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 50% 0, #414f37, #27372f 46%, #202c26 86%);
+  box-shadow: 0 12px 46px #080e0c95, inset 0 1px 2px #fbdc8d26;
 }
 
 [data-scene='kitchen'] .felt {
+  flex: 1;
   isolation: auto;
   overflow: visible;
-  min-height: calc(var(--felt-start) + 155px);
-  padding: var(--felt-start) 18px 0;
+  min-height: 0;
+  padding: 84px 14px 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -106,10 +127,7 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
 [data-scene='kitchen'] .felt::after { content: none; }
 
 [data-scene='kitchen'] .round-label {
-  position: absolute;
-  top: 76px;
-  left: 50%;
-  transform: translateX(-50%);
+  align-self: center;
   white-space: nowrap;
   border-color: #be946368;
   background: #241a12e8;
@@ -117,51 +135,153 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
 }
 
 [data-scene='kitchen'] .opponents {
-  position: absolute;
-  top: calc(var(--felt-start) - 83px);
-  inset-inline: 14%;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 1296px;
-  width: auto;
-  gap: 0;
-  margin: 0 auto;
+  grid-template-columns: repeat(2, minmax(0, clamp(125px, 15vw, 186px)));
+  justify-content: center;
+  gap: clamp(28px, 10vw, 148px);
+  max-width: none;
+  width: 100%;
+  margin: 15px 0 5px;
 }
 
-[data-scene='kitchen'] .opponent { position: relative; }
-[data-scene='kitchen'] .opponent:first-child { transform: translateX(-23%); }
-[data-scene='kitchen'] .opponent:last-child { transform: translateX(23%); }
+.character-seat {
+  --tilt: -3deg;
+  position: relative;
+  isolation: isolate;
+  align-items: stretch;
+}
+
+.character-seat:last-child { --tilt: 3deg; }
+.character-seat.opponent-active { z-index: 1; }
+
+.character-seat::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -25% -37%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse, #ffc17889 0, #e1a35c36 48%, transparent 69%);
+  transition: opacity 160ms ease;
+}
+
+.character-seat.opponent-active::before { opacity: 1; }
+
+.character-seat::after {
+  content: '';
+  position: absolute;
+  inset: auto 19% -7px;
+  height: 8px;
+  border: 1px solid #56351f;
+  border-radius: 3px;
+  background: linear-gradient(#ac7747 0 32%, #805531 32% 100%);
+  box-shadow: 0 4px 7px #11120e9c;
+}
 
 .seat-anchor {
   position: absolute;
-  inset: auto auto -13px 50%;
+  inset: auto auto -6px 50%;
   width: 1px;
   height: 1px;
 }
 
-.seat-label {
+.character-card {
+  position: relative;
   display: grid;
   gap: 4px;
-  justify-items: center;
-  padding: 6px 13px;
-  border: 1px solid #e4bb8570;
-  border-radius: 8px;
-  background: #21170fe8;
-  box-shadow: 0 3px 10px #150b0863;
+  padding: 6px 6px 4px;
+  border: 1px solid #bb945e;
+  border-radius: 12px;
+  rotate: var(--tilt);
+  color: #33241c;
+  background: repeating-linear-gradient(115deg, #9a683f0b 0 1px, transparent 1px 4px), linear-gradient(#ffe7b7, #e9bf87);
+  box-shadow: 0 4px 0 #56381f, 0 11px 20px #0c110d90;
 }
 
-.seat-label strong { font: 670 clamp(1rem, 2vw, 1.42rem)/1.02 var(--serif); }
-.seat-status { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 7px; font-size: .72rem; color: #f8e1bf; }
-.seat-status:empty { display: none; }
-.seat-status span + span::before { content: '·'; margin-right: 7px; color: #eac38e; }
-.opponent-active .seat-label, [data-transfer] .seat-label { border-color: #ffd38f; box-shadow: 0 0 17px #ffc87d75; }
-.opponent-out .seat-label { background: #352419ed; }
+.opponent-active .character-card {
+  rotate: 0deg;
+  border-color: #ffe2a0;
+  box-shadow: 0 0 0 2px #ffcf76, 0 0 31px #ffbc6193, 0 5px 0 #634523;
+}
+
+[data-transfer='from'] .character-card { border-color: #fff0bf; box-shadow: 0 0 0 2px #edbb71, 0 9px 20px #100f0990; }
+[data-transfer='to'] .character-card { border-color: #fff0bf; box-shadow: 0 0 0 2px #fff0bf, 0 0 25px #ffbc6193; }
+
+.character-portrait {
+  --face-x: 50%;
+  --face-y: 0%;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid #684a35;
+  border-radius: 7px;
+  background: #394a42 url('./assets/lia-beto-expressoes.webp') var(--face-x) var(--face-y) / 300% 200% no-repeat;
+}
+
+[data-character='beto'] .character-portrait { --face-y: 100%; background-color: #71452e; }
+[data-reaction='thinking'] .character-portrait { --face-x: 0%; }
+[data-reaction='passed'] .character-portrait { --face-x: 100%; }
+
+.character-badge {
+  position: absolute;
+  top: 12px;
+  right: -7px;
+  padding: 2px 7px;
+  border: 1px solid #7e552e;
+  border-radius: 4px;
+  rotate: 5deg;
+  color: #3d2b18;
+  background: #f3dcaa;
+  box-shadow: 0 2px 6px #21140e9a;
+  font: 750 .69rem/1.4 var(--sans);
+}
+
+.opponent-active .character-badge { background: #ffdc91; }
+[data-reaction='won'] .character-badge { color: #fff4d7; background: #31503a; border-color: #d3ad72; }
+
+.seat-label { display: grid; justify-items: center; min-height: 38px; padding: 0 1px 3px; }
+.seat-label strong { font: 710 clamp(1.12rem, 2.1vw, 1.57rem)/1.1 var(--serif); letter-spacing: -.04em; }
+.seat-status { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 5px; color: #443021; font-size: .72rem; font-weight: 700; }
+.seat-role { padding: 1px 5px; border-radius: 4px; background: #673d271c; }
+.seat-count { white-space: nowrap; }
+
+[data-reaction='thinking'] .character-card { animation: consider-card 440ms ease-out; }
+[data-reaction='played'][data-acted='true'] .character-card { animation: play-character 320ms ease-out; }
+[data-reaction='won'][data-acted='true'] .character-card { animation: win-character 460ms ease-out; }
+[data-reaction='passed'][data-acted='true'] .character-card { animation: pass-character 290ms ease-out; }
+
+@keyframes consider-card {
+  from { transform: translateY(0) rotate(var(--tilt)); }
+  55% { transform: translateY(-4px) rotate(calc(var(--tilt) / -2)); }
+  to { transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes play-character {
+  45% { transform: translateY(-9px) rotate(calc(var(--tilt) / -1.5)); }
+  to { transform: translateY(0); }
+}
+
+@keyframes pass-character {
+  55% { transform: translateY(3px) rotate(var(--tilt)); }
+  to { transform: translateY(0); }
+}
+
+@keyframes win-character {
+  32% { transform: translateY(-11px) rotate(calc(var(--tilt) / -1)); }
+  63% { transform: translateY(-2px) rotate(var(--tilt)); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-seat[data-reaction] .character-card { animation: none; }
+  .character-seat::before { transition: none; }
+}
 
 .table-dialogue {
-  position: absolute;
-  inset: calc(var(--felt-start) - 38px) 18px auto;
   display: grid;
   place-items: center;
+  width: 100%;
+  min-height: 38px;
   pointer-events: none;
 }
 
@@ -182,7 +302,7 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
 .table-dialogue strong { margin-right: 4px; color: #ffd293; }
 
 .played-cards { display: grid; gap: 10px; justify-items: center; }
-[data-scene='kitchen'] .table-center { justify-content: start; gap: 8px; padding: 6px 0; }
+[data-scene='kitchen'] .table-center { justify-content: center; gap: 8px; padding: 6px 0; }
 [data-scene='kitchen'] .table-center h2 { text-shadow: 0 2px 9px #21130d, 0 2px 28px #4e290b; }
 [data-scene='kitchen'] .table-center p { color: #ffe5c0; text-shadow: 0 1px 6px #1b120f; }
 [data-scene='kitchen'] .table-center .button-quiet { background: #36251c; }
@@ -226,7 +346,7 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
 [data-scene='kitchen'] .button-gold { border-radius: 12px; }
 [data-scene='kitchen'] .button-quiet { border-color: #a58055; background: #30251dea; border-radius: 12px; }
 [data-scene='kitchen'] .player-marker { flex-shrink: 0; background: #3d544a; }
-[data-scene='kitchen'].human-turn .player-marker { background: #845020; }
+[data-scene='kitchen'].human-turn .player-marker { background: #845020; box-shadow: 0 0 0 1px #ecc486, 0 0 18px #ffbc616e; }
 [data-scene='kitchen'] .pace-button { color: #efd5b8; border-color: #78583d; background: #32231d; }
 [data-scene='kitchen'] .pace-button[aria-pressed='true'] { background: #573a24; }
 
@@ -252,28 +372,21 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
   .page:has([data-scene='kitchen']) .page-heading { inset: 56px 10px auto; }
   .page:has([data-scene='kitchen']) .page-heading h1 { font-size: clamp(1.9rem, 6vw, 2.8rem); }
   .page:has([data-scene='kitchen']) .eyebrow { font-size: .58rem; }
-  [data-scene='kitchen'] {
-    --felt-start: clamp(269px, calc(45vw + 135px), 505px);
-    display: flex;
-    flex-direction: column;
-    min-height: 100svh;
-    background: radial-gradient(ellipse at 50% 50%, #463225, #211610 80%);
+  [data-scene='kitchen']::before { height: min(420px, 60%); }
+  [data-scene='kitchen']::after { inset-block-start: 30%; width: calc(100% - 14px); }
+  [data-scene='kitchen'] .felt { padding: 122px 12px 0; }
+  [data-scene='kitchen'] .round-label { padding: 2px 7px; font-size: .56rem; }
+  [data-scene='kitchen'] .opponents {
+    grid-template-columns: repeat(2, minmax(0, clamp(101px, 29vw, 152px)));
+    gap: clamp(20px, 7.5vw, 70px);
+    margin-top: 11px;
   }
-  [data-scene='kitchen']::before {
-    top: 82px;
-    bottom: auto;
-    height: 63vw;
-    mask-image: linear-gradient(transparent, #000 8%, #000 76%, transparent);
-    background: url('./assets/cozinha-imersiva.webp') center top / 112% auto no-repeat;
-  }
-  [data-scene='kitchen'] .felt { flex: 1; min-height: calc(var(--felt-start) + 113px); padding-inline: 12px; }
-  [data-scene='kitchen'] .table-center { justify-content: center; }
-  [data-scene='kitchen'] .round-label { top: 120px; padding: 2px 7px; font-size: .55rem; }
-  [data-scene='kitchen'] .opponents { top: calc(var(--felt-start) - 85px); inset-inline: 12%; }
-  [data-scene='kitchen'] .opponent:first-child { transform: translateX(-16%); }
-  [data-scene='kitchen'] .opponent:last-child { transform: translateX(16%); }
-  .seat-label { gap: 3px; padding: 5px 7px; }
+  .character-card { padding: 4px 4px 2px; border-radius: 9px; }
+  .character-portrait { border-radius: 5px; }
+  .seat-label { min-height: 36px; }
   .seat-status { font-size: .64rem; }
+  .character-badge { font-size: .62rem; top: 8px; }
+  .table-dialogue { min-height: 45px; }
   .table-dialogue p { font-size: .74rem; }
   [data-scene='kitchen'] .player-area {
     display: flex;
