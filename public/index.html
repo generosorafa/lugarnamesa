@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#11251e">
+  <meta name="theme-color" content="#141e18">
   <meta name="description" content="Sente-se com os vizinhos e dispute o cargo de Presidente neste jogo solo de cartas.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
@@ -15,7 +15,8 @@
     <div class="topbar-inner">
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">♣</span><span>Lugar à Mesa</span></a>
       <div class="top-actions">
-        <button id="help-open" class="help-button" type="button"><span aria-hidden="true">?</span><span>Como jogar</span></button>
+        <button id="help-open" class="help-button" type="button" aria-label="Como jogar"><span aria-hidden="true">?</span><span>Como jogar</span></button>
+        <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Som de abertura" aria-pressed="true"><span aria-hidden="true">♪</span></button>
         <span id="version" class="version"></span>
       </div>
     </div>
@@ -76,9 +77,9 @@
       <p>Bata antes dos outros para se tornar Presidente. Faça isso em ao menos uma das três mãos para liberar a próxima mesa.</p>
       <dl class="rules">
         <div><dt>Abra ou cubra</dt><dd>Jogue de uma a quatro cartas do mesmo valor. Para cobrir, jogue a mesma quantidade com um valor maior.</dd></div>
-        <div><dt>Ordem das cartas</dt><dd class="rank-line">3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · J · Q · K · A · 2</dd></div>
+        <div><dt>Ordem das cartas</dt><dd class="rank-line">2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · J · Q · K · A</dd></div>
         <div><dt>Passe se quiser</dt><dd>Quem passa espera a próxima sequência. Se todo mundo passar, a última pessoa a jogar abre. Se ela bateu, abre quem tem cartas no lugar seguinte.</dd></div>
-        <div><dt>Troque entre mãos</dt><dd>Presidente e Miserável trocam duas cartas. Vice e Pobre também trocam duas. Governador e Apertado trocam uma. Quem terminou abaixo entrega as mais fortes.</dd></div>
+        <div><dt>Troque entre mãos</dt><dd>Presidente e Miserável trocam duas cartas. Vice e Pobre também trocam duas. Governador e Apertado trocam uma. Quem terminou abaixo entrega as mais fortes. Depois da troca, o Presidente abre a mão.</dd></div>
       </dl>
       <button class="button button-gold" value="close">Entendi</button>
     </form>
@@ -91,5 +92,6 @@
       <div class="move-actions"><button class="button button-quiet" value="cancel">Ficar aqui</button><button class="button button-gold" value="switch">Trocar de mesa</button></div>
     </form>
   </dialog>
+  <audio id="opening-audio" src="./assets/abertura.mp3" preload="none"></audio>
 </body>
 </html>

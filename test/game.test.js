@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { completeExchange, computerTurn, deal, newGame, nextHand, playIssue, playerExchange, qualified, rankOf, restorableGame, takeTurn } from '../public/game.js';
+import { CURRENT_RULES, LEGACY_RULES, cardFace, completeExchange, computerTurn, deal, newGame, nextHand, playIssue, playerExchange, qualified, rankOf, restorableGame, takeTurn } from '../public/game.js';
 
 const unchangedOrder = size => size - 1;
 
@@ -22,6 +22,32 @@ test('aceita cópias de baralhos distintos e exige uma combinação maior do mes
   assert.match(playIssue(hand, { cards: [0, 13] }, [0, 52]), /mais alto/);
   assert.match(playIssue(hand, { cards: [0, 13] }, [1]), /2 cartas/);
   assert.equal(playIssue(hand, { cards: [0, 13] }, [1, 53]), '');
+});
+
+test('o 2 é o menor e o Ás é o maior, mantendo a face dos IDs salvos', () => {
+  const two = 12;
+  const three = 0;
+  const ace = 11;
+  assert.equal(cardFace(two).rank, '2');
+  assert.equal(cardFace(ace).rank, 'A');
+  assert.equal(playIssue([three, ace], { cards: [two] }, [three]), '');
+  assert.match(playIssue([two, three], { cards: [ace] }, [two]), /mais alto/);
+  assert.equal(playIssue([two], { cards: [ace] }, [two], LEGACY_RULES), '');
+});
+
+test('depois da troca o Presidente abre, mesmo quando não é o primeiro a receber', () => {
+  const game = newGame(0, 1, unchangedOrder);
+  game.rules = LEGACY_RULES;
+  assert.equal(restorableGame(JSON.parse(JSON.stringify(game))), true);
+  game.history = [[2, 0, 1]];
+  game.phase = 'hand-end';
+  assert.equal(nextHand(game, unchangedOrder), true);
+  assert.equal(game.rules, CURRENT_RULES);
+  assert.notEqual((game.dealer + 1) % game.hands.length, 2);
+  assert.equal(game.turn, 2);
+  assert.equal(completeExchange(game), true);
+  assert.equal(game.turn, 2);
+  assert.equal(restorableGame(JSON.parse(JSON.stringify(game))), true);
 });
 
 test('quando o autor bate e os outros passam, o próximo lugar com cartas abre', () => {

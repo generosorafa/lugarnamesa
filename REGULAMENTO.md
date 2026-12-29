@@ -1,6 +1,6 @@
 # Lugar à Mesa
 
-## Regulamento 0.1
+## Regulamento da beta 0.002
 
 Uma pessoa joga contra vizinhos controlados pelo computador, começa numa mesa de três lugares e conquista espaço em mesas maiores. Em cada mão, o objetivo é se livrar das cartas. A ordem de chegada define os cargos, que influenciam a troca da mão seguinte.
 
@@ -24,7 +24,7 @@ Os cargos abaixo estão na ordem de chegada. A primeira pessoa a bater vira Pres
 | 6 | 2 | Dois com 18 e quatro com 17 | Presidente, Vice-Presidente, Neutro, Neutro, Pobre, Miserável |
 | 7 | 2 | Seis com 15 e um com 14 | Presidente, Vice-Presidente, Governador, Neutro, Apertado, Pobre, Miserável |
 
-Cada baralho tem 52 cartas, com quatro naipes e treze valores. A força, da menor para a maior, é **3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, A, 2**. Os naipes têm a mesma força. Com dois baralhos, cartas com a mesma face contam como cartas físicas distintas. Dois Reis de Copas, por exemplo, formam um par válido.
+Cada baralho tem 52 cartas, com quatro naipes e treze valores. A força, da menor para a maior, é **2, 3, 4, 5, 6, 7, 8, 9, 10, J, Q, K, A**. Os naipes têm a mesma força. Com dois baralhos, cartas com a mesma face contam como cartas físicas distintas. Dois Reis de Copas, por exemplo, formam um par válido.
 
 ### Embaralhamento e distribuição
 
@@ -32,7 +32,7 @@ Cada baralho tem 52 cartas, com quatro naipes e treze valores. A força, da meno
 2. Na primeira mão da fase, sorteia-se quem distribui. A cada nova mão, a função passa para o próximo lugar no sentido horário. Os lugares dos personagens ficam fixos durante a fase.
 3. A entrega começa no lugar seguinte ao de quem distribui e segue no sentido horário, uma carta por pessoa até o conjunto acabar. Os primeiros lugares na ordem de entrega recebem as cartas que sobrarem da divisão.
 4. A ordem embaralhada determina toda a distribuição. Qualquer mão que essa ordem produzir é aceita, inclusive uma com várias cartas baixas, três 4, três 7, três Reis ou três Ases. O resultado anterior, a dificuldade, as cartas já entregues e o personagem de cada lugar ficam fora da decisão do embaralhamento.
-5. Na primeira mão da fase, o primeiro lugar a receber carta abre a mesa assim que todos recebem suas cartas. Nas demais, o mesmo critério define quem abre, após concluir as trocas de cargo.
+5. Na primeira mão da fase, o primeiro lugar a receber carta abre a mesa assim que todos recebem suas cartas. Nas demais, quem conquistou o cargo de Presidente na mão anterior abre a primeira sequência depois das trocas. A distribuição mantém a rotação descrita acima.
 
 As cartas baixas ou altas surgem pela ordem sorteada. As únicas obrigações de entregar cartas específicas aparecem **depois da distribuição**, na troca explícita entre cargos conquistados na mão anterior.
 
@@ -67,7 +67,7 @@ A troca ocorre antes da primeira jogada de cada mão que tenha uma classificaç�
 2. Quem entrega as cartas mais fortes usa o valor da carta. Se houver mais cartas empatadas do que vagas para completar a entrega, qualquer uma das empatadas serve. Para a versão inicial, o jogo sugere a entrega usando a ordem em que a pessoa recebeu as cartas para resolver o empate.
 3. Quem recebe as cartas fortes pode vê-las antes de escolher a devolução. Pode devolver as mais baixas ou qualquer outra combinação da **mão original que acabou de receber na distribuição**, na quantidade exigida. Exemplo. O Presidente pode guardar um par baixo e devolver duas cartas um pouco mais altas e soltas.
 4. Cada pessoa termina a troca com a mesma quantidade que recebeu na distribuição. A mesa vê os cargos envolvidos e quantas cartas mudaram de mão. Os valores ficam visíveis apenas para as pessoas que participaram daquela troca.
-5. Depois de confirmar todas as devoluções, entram as mãos finais e começa a primeira sequência. Toda a mesa espera a conclusão das trocas antes de jogar.
+5. Depois de confirmar todas as devoluções, entram as mãos finais e o Presidente começa a primeira sequência. Toda a mesa espera a conclusão das trocas antes de jogar.
 
 ## Campanha solo
 
@@ -120,17 +120,18 @@ O guia do Malandro, consultado na versão `1.0.0-beta.938`, mostra o adversário
 | Bater com a última jogada da sequência | A jogada pode ser coberta. Se ninguém cobrir, abre o próximo lugar com cartas depois de quem bateu. |
 | Restar uma única pessoa com cartas | Classificação completa imediata, com a pessoa restante em último. |
 | Trocar entre cargos de sete lugares | Há trocas de 2, 2 e 1 cartas. O Neutro não recebe nem cede cartas por cargo. A devolução pode preservar um par, e cada pessoa mantém a própria quantidade. |
+| Abrir depois da troca | O Presidente da mão anterior joga primeiro, independentemente de quem distribuiu. Na primeira mão da mesa, abre o primeiro lugar que recebeu cartas. |
 | Pedir revanche | A mesma mesa começa outra fase a partir da primeira mão, entrega todas as cartas de novo e volta a atribuir cargos após a nova classificação. |
 | Jogar no celular | Uma pessoa encontra a vez, seleciona e corrige um grupo, confirma a jogada e identifica quem abre a próxima sequência. O layout é conferido com a quantidade máxima de cartas prevista para cada mesa, incluindo as 18 cartas da mesa de seis. |
 
-### Verificação desta versão
+### Simulação do regulamento inicial
 
-Um script temporário de referência executou 15.000 distribuições e 1.000 mãos completas nas configurações de três a sete lugares. Conferiu cartas únicas, quantidade por lugar, conservação nas trocas, reabertura quando a última pessoa a jogar já tinha batido e encerramento com uma classificação completa. Entre as distribuições observadas houve mãos sem Reis, Ases ou 2 e mãos com trincas de 4, 7, Reis e Ases. A simulação verifica a coerência do procedimento descrito. Os testes do jogo jogável, do layout e do comportamento dos adversários ficam para o build.
+Um script temporário de referência executou 15.000 distribuições e 1.000 mãos completas nas configurações de três a sete lugares. Conferiu cartas únicas, quantidade por lugar, conservação nas trocas, reabertura quando a última pessoa a jogar já tinha batido e encerramento com uma classificação completa. Entre as distribuições observadas houve mãos sem Reis, Ases ou 2 e mãos com trincas de 4, 7, Reis e Ases. Os testes do projeto cobrem a força das cartas e a abertura pelo Presidente na beta 0.002.
 
-### Decisões da versão 0.1 para revisar no playtest
+### Decisões para revisar no playtest
 
-As escolhas iniciais desta versão são a ordem de 3 a 2, sem coringas, a cobertura por grupos do mesmo tamanho, o passe até o fim da sequência, a abertura pelo primeiro lugar que recebeu carta e a fase de três mãos com uma vitória para avançar. A troca de duas cartas mais fortes também vale para o Pobre, e a de uma carta mais forte vale para o Apertado. A devolução sai das cartas originais de quem recebeu a vantagem.
+As escolhas desta versão são a ordem de 2 a Ás, sem coringas, a cobertura por grupos do mesmo tamanho, o passe até o fim da sequência, a abertura pelo Presidente nas mãos com troca e a fase de três mãos com uma vitória para avançar. A troca de duas cartas mais fortes também vale para o Pobre, e a de uma carta mais forte vale para o Apertado. A devolução sai das cartas originais de quem recebeu a vantagem. Uma mão ativa salva na beta 0.001 termina com as regras daquela versão. Os resultados e as mesas liberadas acompanham o jogador para a próxima mão.
 
 O primeiro risco a observar é se a troca de duas cartas faz a liderança se repetir demais em mesas pequenas. O primeiro playtest deve observar se a pessoa entende a troca e tenta uma estratégia diferente na mão seguinte. Se a liderança pesar demais, vale comparar uma variante de troca com a mesa clássica. Em ambas, as cartas sempre saem do embaralhamento completo.
 
-Referência de regras tradicionais e variantes consultada. A versão básica do Pagat permite voltar depois de passar, então esse comportamento merece um teste separado se a versão 0.1 ficar punitiva em mesas pequenas. [Pagat](https://www.pagat.com/climbing/president.html)
+Referência de regras tradicionais e variantes consultada. A versão básica do Pagat permite voltar depois de passar, então esse comportamento merece um teste separado se o passe até o fim da sequência ficar punitivo em mesas pequenas. [Pagat](https://www.pagat.com/climbing/president.html)

@@ -1,6 +1,8 @@
 import { CHARACTERS, DIFFICULTIES, HANDS_PER_TABLE, PLAYER, TABLES } from './tables.js';
 
-export const RANKS = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'];
+export const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+export const LEGACY_RULES = 1;
+export const CURRENT_RULES = 2;
 export const SUITS = ['♣', '♦', '♠', '♥'];
 const SUIT_NAMES = ['paus', 'ouros', 'espadas', 'copas'];
 const RANDOM_WORD = new Uint32Array(1);
@@ -13,8 +15,10 @@ export function uniformInteger(size) {
   return RANDOM_WORD[0] % size;
 }
 
-export function rankOf(card) {
-  return card % RANKS.length;
+export function rankOf(card, rules = CURRENT_RULES) {
+  // Keep physical card IDs compatible with saved hands from beta 0.001.
+  const originalRank = card % RANKS.length;
+  return rules === LEGACY_RULES ? originalRank : (originalRank + 1) % RANKS.length;
 }
 
 export function cardFace(card) {
@@ -45,20 +49,21 @@ function exchangePairs(order) {
   return pairs;
 }
 
-export function sortedHand(hand) {
-  return [...hand].sort((a, b) => rankOf(a) - rankOf(b) || a - b);
+export function sortedHand(hand, rules) {
+  return [...hand].sort((a, b) => rankOf(a, rules) - rankOf(b, rules) || a - b);
 }
 
-function exchangePlan(hands, order) {
+function exchangePlan(hands, order, rules) {
+  const strength = card => rankOf(card, rules);
   return exchangePairs(order).map(([upper, lower, count]) => {
-    const gift = [...hands[lower]].sort((a, b) => rankOf(b) - rankOf(a)).slice(0, count);
+    const gift = [...hands[lower]].sort((a, b) => strength(b) - strength(a)).slice(0, count);
     const holding = new Map();
     for (const card of [...hands[upper], ...gift]) {
-      const rank = rankOf(card);
+      const rank = strength(card);
       holding.set(rank, (holding.get(rank) ?? 0) + 1);
     }
     const returned = upper === PLAYER ? [] : [...hands[upper]].sort((a, b) => {
-      const score = card => rankOf(card) + (holding.get(rankOf(card)) > 1 ? 5 : 0);
+      const score = card => strength(card) + (holding.get(strength(card)) > 1 ? 5 : 0);
       return score(a) - score(b);
     }).slice(0, count);
     return { upper, lower, count, gift, returned };
@@ -68,14 +73,15 @@ function exchangePlan(hands, order) {
 function beginHand(game, random) {
   const seats = TABLES[game.stage].roles.length;
   const previous = game.history.at(-1);
+  game.rules = CURRENT_RULES;
   game.hands = deal(seats, game.dealer, random);
-  game.turn = (game.dealer + 1) % seats;
+  game.turn = previous ? previous[0] : (game.dealer + 1) % seats;
   game.finished = [];
   game.passed = [];
   game.discard = [];
   game.pile = null;
   game.last = null;
-  game.exchange = previous ? exchangePlan(game.hands, previous) : [];
+  game.exchange = previous ? exchangePlan(game.hands, previous, game.rules) : [];
   game.phase = previous ? 'exchange' : 'playing';
 }
 
@@ -118,14 +124,14 @@ export function completeExchange(game, selection = []) {
   return true;
 }
 
-export function playIssue(hand, pile, selection) {
+export function playIssue(hand, pile, selection, rules) {
   if (!selection.length) return pile ? '' : 'Escolha cartas para abrir.';
   if (selection.length > 4) return 'Jogue até quatro cartas.';
   if (new Set(selection).size !== selection.length || selection.some(card => !hand.includes(card))) return 'Escolha cartas da sua mão.';
-  const rank = rankOf(selection[0]);
-  if (selection.some(card => rankOf(card) !== rank)) return 'Escolha cartas do mesmo valor.';
+  const rank = rankOf(selection[0], rules);
+  if (selection.some(card => rankOf(card, rules) !== rank)) return 'Escolha cartas do mesmo valor.';
   if (pile && selection.length !== pile.cards.length) return `A mesa pede ${pile.cards.length === 1 ? 'uma carta' : `${pile.cards.length} cartas`}.`;
-  if (pile && rank <= rankOf(pile.cards[0])) return 'Escolha um valor mais alto.';
+  if (pile && rank <= rankOf(pile.cards[0], rules)) return 'Escolha um valor mais alto.';
   return '';
 }
 
@@ -140,7 +146,7 @@ function nextSeat(game, after, predicate) {
 export function takeTurn(game, actor, selection) {
   if (game.phase !== 'playing' || game.turn !== actor) return 'Aguarde a sua vez.';
   const hand = game.hands[actor];
-  const issue = playIssue(hand, game.pile, selection);
+  const issue = playIssue(hand, game.pile, selection, game.rules);
   if (issue) return issue;
 
   if (selection.length) {
@@ -184,13 +190,13 @@ export function handNumber(game) {
   return Math.min(HANDS_PER_TABLE, game.history.length + (game.phase === 'hand-end' || game.phase === 'stage-end' ? 0 : 1));
 }
 
-function legalChoices(hand, pile) {
+function legalChoices(hand, pile, rules) {
   const byRank = RANKS.map(() => []);
-  for (const card of hand) byRank[rankOf(card)].push(card);
+  for (const card of hand) byRank[rankOf(card, rules)].push(card);
   return byRank.flatMap((cards, rank) => {
     const min = pile ? pile.cards.length : 1;
     const max = Math.min(cards.length, pile ? pile.cards.length : 4);
-    if (pile && rank <= rankOf(pile.cards[0])) return [];
+    if (pile && rank <= rankOf(pile.cards[0], rules)) return [];
     const moves = [];
     for (let count = min; count <= max; count++) moves.push({ cards: cards.slice(0, count), rank, group: cards.length });
     return moves;
@@ -204,7 +210,7 @@ export function computerTurn(game, random = uniformInteger) {
     hand: game.hands[seat], pile: game.pile, difficulty: game.difficulty,
     counts: game.hands.map(hand => hand.length), history: game.discard,
   };
-  const moves = legalChoices(view.hand, view.pile);
+  const moves = legalChoices(view.hand, view.pile, game.rules);
   if (!moves.length) return [];
   const close = moves.find(move => move.cards.length === view.hand.length);
   if (close) return close.cards;
@@ -212,7 +218,7 @@ export function computerTurn(game, random = uniformInteger) {
   const opponentNear = view.counts.some((count, index) => index !== seat && count > 0 && count <= 2);
   const level = view.difficulty;
   const seen = RANKS.map(() => 0);
-  for (const card of view.history) seen[rankOf(card)]++;
+  for (const card of view.history) seen[rankOf(card, game.rules)]++;
   function score(move) {
     const splitsGroup = move.cards.length < Math.min(4, move.group);
     const removal = move.cards.length * (7 + profile.bold * 3);
@@ -229,6 +235,7 @@ export function computerTurn(game, random = uniformInteger) {
 
 export function restorableGame(game) {
   if (!game || !Number.isInteger(game.stage) || !TABLES[game.stage] || !Number.isInteger(game.difficulty) || !DIFFICULTIES[game.difficulty]) return false;
+  if (![LEGACY_RULES, CURRENT_RULES].includes(game.rules)) return false;
   if (!['playing', 'exchange', 'hand-end', 'stage-end'].includes(game.phase)) return false;
   const seats = TABLES[game.stage].roles.length;
   const total = deckSize(seats);
@@ -248,7 +255,8 @@ export function restorableGame(game) {
     if (game.passed.some(seat => !game.hands[seat].length) || (game.pile ? (game.pile.seat === game.turn || game.passed.includes(game.pile.seat)) : game.passed.length)) return false;
     if (game.phase === 'exchange') {
       const order = game.history.at(-1);
-      if (!order || game.discard.length || game.finished.length || JSON.stringify(game.exchange) !== JSON.stringify(exchangePlan(game.hands, order))) return false;
+      const opener = game.rules === LEGACY_RULES ? (game.dealer + 1) % seats : order?.[0];
+      if (!order || game.turn !== opener || game.discard.length || game.finished.length || JSON.stringify(game.exchange) !== JSON.stringify(exchangePlan(game.hands, order, game.rules))) return false;
     }
   } else if (game.turn !== null || game.pile !== null || game.finished.length !== seats || !game.history.length || !game.history.at(-1).every((seat, index) => seat === game.finished[index] && (game.hands[seat].length > 0) === (index === seats - 1)) || (game.phase === 'stage-end') !== (game.history.length === HANDS_PER_TABLE)) return false;
   return game.last === null || (game.last && ['exchange', 'play', 'pass'].includes(game.last.type) && (game.last.type === 'exchange' || validSeat(game.last.seat)));

@@ -1,6 +1,6 @@
 import { VERSION } from './version.js';
 import { CHARACTERS, DIFFICULTIES, HANDS_PER_TABLE, PLAYER, TABLES, seatName } from './tables.js';
-import { cardFace, completeExchange, computerTurn, handNumber, newGame, nextHand, playIssue, playerExchange, qualified, restorableGame, roleFor, sortedHand, takeTurn } from './game.js';
+import { LEGACY_RULES, cardFace, completeExchange, computerTurn, handNumber, newGame, nextHand, playIssue, playerExchange, qualified, restorableGame, roleFor, sortedHand, takeTurn } from './game.js';
 
 const STORAGE = 'lugar-a-mesa:1';
 const el = id => document.getElementById(id);
@@ -13,12 +13,14 @@ let lastShownGame;
 let lastShownRound;
 let lastPile = '';
 let note = '';
+let openingPlayed = false;
 
 document.title = `Lugar à Mesa · beta ${VERSION}`;
 el('version').textContent = `Beta ${VERSION}`;
+renderSound();
 
 function readProgress() {
-  const initial = { stage: 0, level: 1, unlocked: 0, won: [], game: null };
+  const initial = { stage: 0, level: 1, unlocked: 0, won: [], sound: true, game: null };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE));
     if (!saved || saved.schema !== 1) return initial;
@@ -26,11 +28,25 @@ function readProgress() {
     const stage = Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage <= unlocked ? saved.stage : 0;
     const level = Number.isInteger(saved.level) && DIFFICULTIES[saved.level] ? saved.level : 1;
     const won = Array.isArray(saved.won) ? [...new Set(saved.won.filter(entry => Number.isInteger(entry) && entry >= 0 && entry <= unlocked))] : [];
-    const game = saved.game?.stage === stage && restorableGame(saved.game) ? saved.game : null;
-    return { stage, level, unlocked, won, game };
+    const storedGame = saved.game?.stage === stage ? { ...saved.game, rules: saved.game.rules ?? LEGACY_RULES } : null;
+    const game = restorableGame(storedGame) ? storedGame : null;
+    return { stage, level, unlocked, won, sound: saved.sound !== false, game };
   } catch {
     return initial;
   }
+}
+
+function renderSound() {
+  const button = el('sound-toggle');
+  button.setAttribute('aria-pressed', String(state.sound));
+  button.title = state.sound ? 'Desativar som' : 'Ativar som';
+}
+
+function playOpening() {
+  if (!state.sound || openingPlayed) return;
+  const clip = el('opening-audio');
+  openingPlayed = true;
+  clip.play().catch(() => { openingPlayed = false; });
 }
 
 function saveProgress() {
@@ -88,12 +104,13 @@ function displayReady() {
 
 function displayExchange(game) {
   const pair = playerExchange(game);
-  if (!pair) return `<div class="center-copy"><h2>Troca de cargos</h2><p>Você está Neutro. As outras trocas acontecem antes da primeira jogada.</p></div><button type="button" class="button button-gold" data-action="exchange">Continuar</button>`;
+  const opener = `${seatName(game.stage, game.turn)} abre a mão.`;
+  if (!pair) return `<div class="center-copy"><h2>Troca de cargos</h2><p>Você está Neutro. ${opener}</p></div><button type="button" class="button button-gold" data-action="exchange">Continuar</button>`;
   const receives = pair.upper === PLAYER;
   const partner = seatName(game.stage, receives ? pair.lower : pair.upper);
   const cards = receives ? pair.gift : pair.returned;
   const out = receives ? '' : `<p>Você entrega ${pair.gift.map(card => { const face = cardFace(card); return `${face.rank}${face.symbol}`; }).join(' e ')}.</p>`;
-  return `<div class="center-copy"><h2>Troca de cargos</h2><p>${partner} entrega ${receives ? 'as cartas abaixo para você' : 'as cartas de devolução'}.</p>${out}</div>
+  return `<div class="center-copy"><h2>Troca de cargos</h2><p>${partner} entrega ${receives ? 'as cartas abaixo para você' : 'as cartas de devolução'}.</p>${out}<p>${opener}</p></div>
     <div class="pile exchange-pile">${cards.map(card => cardMarkup(card)).join('')}</div>
     ${receives ? '' : '<button type="button" class="button button-gold" data-action="exchange">Confirmar troca</button>'}`;
 }
@@ -145,6 +162,7 @@ function animateCards(cards, stagger) {
 
 function tableNote(game) {
   if (note) return note;
+  if (game?.rules === LEGACY_RULES && (game.phase === 'playing' || game.phase === 'exchange')) return 'A ordem nova vale na próxima mão. Esta conserva as regras da beta 0.001.';
   if (game?.phase !== 'playing' || !game.last) return '';
   if (game.last.type === 'exchange') return 'Trocas concluídas.';
   const subject = seatName(game.stage, game.last.seat);
@@ -156,7 +174,7 @@ function tableNote(game) {
 function renderHand() {
   const { game } = state;
   const hand = el('hand');
-  const cards = game ? sortedHand(game.hands[PLAYER]) : [];
+  const cards = game ? sortedHand(game.hands[PLAYER], game.rules) : [];
   const betweenHands = game && ['hand-end', 'stage-end'].includes(game.phase);
   const myExchange = game?.phase === 'exchange' && playerExchange(game)?.upper === PLAYER;
   const canSelect = game?.phase === 'playing' || myExchange;
@@ -187,7 +205,7 @@ function renderHand() {
   const passButton = el('pass');
   const playButton = el('play');
   const onTurn = game.turn === PLAYER && game.phase === 'playing';
-  const issue = onTurn && selected.size ? playIssue(game.hands[PLAYER], game.pile, [...selected]) : '';
+  const issue = onTurn && selected.size ? playIssue(game.hands[PLAYER], game.pile, [...selected], game.rules) : '';
   passButton.hidden = myExchange;
   passButton.disabled = !onTurn || !game.pile;
   playButton.textContent = myExchange ? 'Devolver' : 'Jogar';
@@ -261,6 +279,7 @@ function openTable(stage) {
 }
 
 function start() {
+  playOpening();
   state.game = newGame(state.stage, state.level);
   selected.clear();
   note = '';
@@ -362,6 +381,18 @@ el('difficulty').addEventListener('click', event => {
 el('help-open').addEventListener('click', () => {
   el('help').showModal();
   queueComputer();
+});
+el('sound-toggle').addEventListener('click', () => {
+  state.sound = !state.sound;
+  const clip = el('opening-audio');
+  if (state.sound) playOpening();
+  else {
+    clip.pause();
+    clip.currentTime = 0;
+    openingPlayed = false;
+  }
+  renderSound();
+  saveProgress();
 });
 el('help').addEventListener('close', queueComputer);
 document.addEventListener('visibilitychange', queueComputer);

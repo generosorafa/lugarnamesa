@@ -18,4 +18,4 @@ A versão exibida está em `public/version.js`. O [histórico de versões](CHANG
 
 ## Créditos
 
-Retratos originais do elenco gerados para Lugar à Mesa e armazenados em `public/assets/vizinhos.webp`. Fraunces e DM Sans são distribuídas com suas licenças SIL Open Font License em `public/assets/`.
+Retratos originais do elenco gerados para Lugar à Mesa e armazenados em `public/assets/vizinhos.webp`. A vinheta original de abertura foi gerada com Sound e está em `public/assets/abertura.mp3`. Fraunces e DM Sans são distribuídas com suas licenças SIL Open Font License em `public/assets/`.
