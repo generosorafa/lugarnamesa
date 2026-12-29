@@ -80,6 +80,29 @@ A troca ocorre antes da primeira jogada de cada mão que tenha uma classificaç�
 
 O elenco em discussão inclui **Lia, a Carteira**, que guarda cartas fortes, **Beto, o Apressado**, que se desfaz de combinações cedo, e **Dona Nair**, que presta atenção a quem está perto de bater. **Cida da Bicicletaria**, **Rui, o Chaveiro**, **Jana da Costura**, **Seu Dito da Venda** e **Nina da Rádio** completam a proposta inicial de oito vizinhos. Cada estreia deve tornar o jeito de jogar do personagem perceptível antes de introduzir seu poder.
 
+### Tutorial opcional para a beta 0.004
+
+Antes da primeira partida, o jogo pergunta **Você já sabe jogar Presidente?** A opção **Já sei, quero jogar** leva à mesa normal. **Quero aprender** ativa as dicas na Mesa da Esquina, com Lia e Beto. A escolha fica salva no navegador. Quem já tem uma partida pode retomá-la e abrir **Tutorial** quando quiser. Ativar ou encerrar as dicas durante uma partida preserva a mão, a vez e o progresso.
+
+O tutorial acompanha a partida real e mostra uma instrução por vez. O baralho usa o mesmo embaralhamento e distribuição da campanha. Quando a situação pede um exemplo que as cartas da mão atual não permitem, a dica usa cartas ilustrativas fora da partida.
+
+| Momento | O que ensinar |
+| --- | --- |
+| Antes da primeira jogada | O objetivo é se livrar das cartas. A ordem vai de 2 a Ás. |
+| Primeira vez para abrir | Escolha de uma a quatro cartas do mesmo valor e confirme em **Jogar**. |
+| Primeira vez para responder | A mesa indica quantas cartas pede. Para cobrir dois 7, por exemplo, servem dois 8 ou um par mais alto. É possível **Passar** mesmo com jogada válida. Se faltar uma jogada válida, o tutorial aponta essa opção. |
+| Primeiro passe ou sequência fechada | Quem passa espera a próxima sequência. Um Ás encerra a sequência na hora. Quem fez a última jogada abre de novo se ainda tiver cartas. Se bateu, abre o próximo lugar com cartas. |
+| Fim da primeira mão | A classificação mostra seu cargo e os cargos dos rivais. A dica se apoia no resultado que saiu naquela mão. |
+| Primeira troca de cargos | O Presidente escolhe duas cartas para devolver. O Miserável entrega as duas mais fortes e recebe duas. Se você for Neutro, a mesa mostra a troca dos outros. Depois da troca, o Presidente abre a mão. |
+
+Na estreia guiada, o tutorial se encerra quando a segunda mão abre. O jogador pode concluir antes pelo comando **Encerrar tutorial** ou consultar **Tutorial** novamente durante uma partida. Quando ativadas no meio do jogo, as dicas começam pela situação que já está na tela.
+
+**Critérios de aceite.** Uma pessoa nova consegue jogar ou passar, identificar seu cargo e seguir até a abertura da segunda mão sem ajuda externa. O teste cobre os caminhos do Presidente, do Miserável e do Neutro. Também confere que o jogador pode seguir direto para a mesa, reabrir as dicas ou recarregar a página sem perder a partida e a preferência. A validação do embaralhamento usa as mesmas regras nos dois caminhos.
+
+### Ordem das próximas revisões
+
+Depois do tutorial, testar as mesas de seis e sete em tela pequena e observar como o segundo baralho afeta a duração. Usar essas partidas para ajustar os critérios da campanha e as decisões dos rivais. A primeira habilidade pessoal será avaliada em uma mesa antes de expandir o elenco de poderes. Para incentivar o retorno, a primeira proposta é a Mesa Livre com as mesas já liberadas. Os ajustes de layout virão a partir das dificuldades observadas durante esses testes.
+
 ### Habilidades e vantagens em avaliação
 
 O regulamento de cartas e trocas acima serve para a primeira mesa jogável. A campanha pode introduzir uma habilidade pessoal por vez depois que o jogador conhece o personagem e o jeito dele jogar. Uma habilidade nova pode substituir a anterior em outra fase. A proposta inicial é limitar cada personagem a um uso por fase.
