@@ -1,4 +1,4 @@
-import { TABLES } from './tables.js';
+import { PLAYER, TABLES } from './tables.js';
 
 const lines = {
   lia: {
@@ -31,6 +31,12 @@ export function kitchenReaction(game, seat, presenting) {
   if (last === 'play') return 'played';
   if (last === 'pass' || game.passed.includes(seat)) return 'passed';
   return game.turn === seat ? 'thinking' : 'idle';
+}
+
+export function kitchenPause(game) {
+  if (game.last?.wentOut) return 2150;
+  if (game.last?.type === 'pass') return 1580;
+  return game.finished.includes(PLAYER) ? 1050 : 1360;
 }
 
 export function kitchenDialogue(game, transfer) {

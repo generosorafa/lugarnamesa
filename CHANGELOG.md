@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Beta 0.008
+
+- A Cozinha ganhou uma mesa de fórmica ilustrada em perspectiva, cartas de personagem maiores e mudanças de expressão mais suaves.
+- Quando alguém bate, a mesa anuncia o nome e a colocação. A colocação fica na carta do rival até a próxima mão.
+- As trocas, os passes e o momento depois de uma batida têm mais tempo no ritmo normal. O atalho R continua alternando para o ritmo rápido.
+
 ## Beta 0.007
 
 - Lia e Beto aparecem como cartas de personagem na Cozinha, com um halo dourado e o selo Na vez para o rival ativo.

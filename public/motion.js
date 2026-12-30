@@ -6,7 +6,7 @@ function point(rect, layer) {
 
 export async function flyCards(layer, flights, fast) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || typeof layer.animate !== 'function') {
-    const duration = flights[0]?.duration ? 560 : 230;
+    const duration = flights[0]?.duration ? Math.round(flights[0].duration * .7) : 230;
     await new Promise(resolve => setTimeout(resolve, fast ? duration / FAST_RATE : duration));
     return;
   }

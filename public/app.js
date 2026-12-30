@@ -3,7 +3,7 @@ import { CHARACTERS, DIFFICULTIES, HANDS_PER_TABLE, PLAYER, TABLES, seatName } f
 import { LEGACY_RULES, cardFace, completeExchange, computerTurn, handNumber, newGame, nextHand, playIssue, playerExchange, qualified, restorableGame, roleFor, settleHighestPile, sortedHand, takeTurn } from './game.js';
 import { FAST_RATE, flyCards } from './motion.js';
 import { restoreTutorial, tutorialEnabled, tutorialFinished, tutorialTip } from './tutorial.js';
-import { kitchenDialogue, kitchenReaction } from './kitchen.js';
+import { kitchenDialogue, kitchenPause, kitchenReaction } from './kitchen.js';
 
 const STORAGE = 'lugar-a-mesa:1';
 const el = id => document.getElementById(id);
@@ -108,7 +108,8 @@ function renderOpponents() {
     if (TABLES[stage].scene === 'kitchen') {
       const countShown = game && presentation?.kind !== 'deal';
       const reaction = kitchenReaction(game, seat, !!presentation);
-      const status = active ? 'Na vez' : reaction === 'passed' ? 'Passou' : reaction === 'won' ? 'Bateu' : '';
+      const place = reaction === 'won' ? game.finished.indexOf(seat) + 1 : 0;
+      const status = active ? 'Na vez' : reaction === 'passed' ? 'Passou' : place ? `Bateu · ${place}º` : '';
       const acted = !presentation && game?.last?.seat === seat;
       return `<div class="opponent character-seat${active ? ' opponent-active' : ''}" data-seat="${seat}" data-character="${person}" data-reaction="${reaction}" data-acted="${acted}">
         <span class="seat-anchor" aria-hidden="true"></span>
@@ -205,7 +206,11 @@ function renderTable() {
   const pileKey = !game || presentation ? '' : game.pile ? `${handNumber(game)}:${game.pile.cards.join(',')}` : game.last?.highest ? `closed:${game.discard.length}` : '';
   if (pileKey && pileKey !== lastPile) animateCards(el('table-center').querySelectorAll('.pile .card'), 0);
   lastPile = pileKey;
-  el('toast').textContent = tableNote(game);
+  const finish = TABLES[stage].scene === 'kitchen' && !presentation && game?.last?.wentOut;
+  const toast = el('toast');
+  const message = finish ? finishNote(game) : tableNote(game);
+  toast.toggleAttribute('data-finish', !!finish);
+  if (toast.textContent !== message) toast.textContent = message;
   renderTutorial();
 }
 
@@ -241,10 +246,18 @@ function setTutorial(mode) {
 
 function animateCards(cards, stagger) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const duration = TABLES[state.stage].scene === 'kitchen' && !state.fast ? 255 : 170;
   cards.forEach((card, index) => card.animate([
     { opacity: 0.45, transform: 'translateY(9px) scale(.96)' },
     { opacity: 1, transform: 'translateY(0) scale(1)' },
-  ], { duration: 170, delay: Math.min(index, 8) * stagger, easing: 'cubic-bezier(.2,.7,.3,1)' }));
+  ], { duration, delay: Math.min(index, 8) * stagger, easing: 'cubic-bezier(.2,.7,.3,1)' }));
+}
+
+function finishNote(game) {
+  const { seat, highest } = game.last;
+  const place = game.finished.indexOf(seat) + 1;
+  const name = seatName(game.stage, seat);
+  return `${name} bateu em ${place}º lugar.${highest ? ' A maior carta encerrou a sequência.' : ''}`;
 }
 
 function tableNote(game) {
@@ -262,6 +275,7 @@ function tableNote(game) {
 
 function renderHand() {
   const { game } = state;
+  const kitchen = TABLES[state.stage].scene === 'kitchen';
   const hand = el('hand');
   const dealing = presentation?.kind === 'deal';
   const cards = game && !dealing ? sortedHand(presentation?.hand ?? game.hands[PLAYER], game.rules) : [];
@@ -269,7 +283,10 @@ function renderHand() {
   const myExchange = !presentation && game?.phase === 'exchange' && playerExchange(game)?.upper === PLAYER;
   const canSelect = !presentation && (game?.phase === 'playing' || myExchange);
   const role = game ? roleFor(game, PLAYER) : '';
-  el('player-role').textContent = role || 'Sem cargo';
+  const place = kitchen && game?.phase === 'playing' ? game.finished.indexOf(PLAYER) + 1 : 0;
+  const playerRole = el('player-role');
+  playerRole.textContent = place ? `Bateu · ${place}º` : role || 'Sem cargo';
+  playerRole.classList.toggle('player-finished', !!place);
   el('game-surface').classList.toggle('human-turn', !presentation && game?.phase === 'playing' && game.turn === PLAYER);
   el('hand-meta').textContent = dealing ? '' : cards.length ? `${cards.length} ${cards.length === 1 ? 'carta' : 'cartas'}` : game ? 'Mão vazia' : '';
   const markup = cards.length && !betweenHands
@@ -298,7 +315,6 @@ function renderHand() {
   const issue = onTurn && selected.size ? playIssue(game.hands[PLAYER], game.pile, [...selected], game.rules) : '';
   passButton.hidden = myExchange || !game.pile;
   passButton.disabled = !onTurn || !game.pile;
-  const kitchen = TABLES[state.stage].scene === 'kitchen';
   playButton.textContent = myExchange ? (kitchen ? `Devolver ${playerExchange(game).count}` : 'Devolver')
     : kitchen && onTurn && selected.size && !issue ? `Jogar ${combinationNames[selected.size].toLowerCase()}` : 'Jogar';
   playButton.disabled = myExchange ? selected.size !== playerExchange(game).count : !onTurn || !selected.size || !!issue;
@@ -359,7 +375,8 @@ function queueComputer() {
   if (presentation || !botPending() || document.hidden || document.querySelector('dialog[open]')) return;
   const game = state.game;
   const kitchen = TABLES[game.stage].scene === 'kitchen';
-  const pause = game.finished.includes(PLAYER) ? (kitchen ? 620 : 430) : (kitchen ? 1040 : 720);
+  const pause = kitchen ? kitchenPause(game) : game.finished.includes(PLAYER) ? 430 : 720;
+  const fastFloor = kitchen && game.last?.wentOut ? 1050 : 0;
   timer = setTimeout(() => {
     if (state.game !== game || !botPending()) return;
     note = '';
@@ -369,7 +386,7 @@ function queueComputer() {
     renderHand();
     if (game.phase === 'stage-end') renderSidebar();
     queueComputer();
-  }, state.fast ? Math.round(pause / FAST_RATE) : pause);
+  }, state.fast ? Math.max(fastFloor, Math.round(pause / FAST_RATE)) : pause);
 }
 
 function seatElement(seat) {
@@ -416,8 +433,8 @@ async function presentTransfers(game, returning, ownCards = new Map()) {
         from: from === PLAYER ? ownCards.get(card) ?? fromRect : fromRect,
         to: toRect,
         face: seeFaces ? cardMarkup(card) : '',
-        delay: index * (kitchen ? 145 : 95),
-        duration: kitchen ? 820 : undefined,
+        delay: index * (kitchen ? 175 : 95),
+        duration: kitchen ? 1050 : undefined,
         offset: (index - (cards.length - 1) / 2) * 18,
       })), state.fast);
     } finally {
@@ -435,10 +452,12 @@ async function presentHand(deal, focus) {
       render();
       const from = el('presentation-center').getBoundingClientRect();
       const seats = game.hands.length;
+      const kitchen = TABLES[game.stage].scene === 'kitchen';
       const flights = Array.from({ length: seats * 2 }, (_, index) => ({
         from,
         to: seatRect((game.dealer + 1 + index) % seats),
-        delay: index * 85,
+        delay: index * (kitchen ? 106 : 85),
+        duration: kitchen ? 625 : undefined,
       }));
       await flyCards(el('card-flights'), flights, state.fast);
     }
