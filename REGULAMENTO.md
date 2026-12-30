@@ -1,6 +1,6 @@
 # Lugar à Mesa
 
-## Regulamento da beta 0.008
+## Regulamento da beta 0.009
 
 Uma pessoa joga contra vizinhos controlados pelo computador, começa numa mesa de três lugares e conquista espaço em mesas maiores. Em cada mão, o objetivo é se livrar das cartas. A ordem de chegada define os cargos, que influenciam a troca da mão seguinte.
 
@@ -128,7 +128,7 @@ Referência da API de números aleatórios do navegador. [MDN](https://developer
 O guia do Malandro, consultado na versão `1.0.0-beta.938`, mostra o adversário antes de exigir que o jogador entenda o confronto e ensina parte da regra de chefe num encontro anterior. A adaptação para Lugar à Mesa é apresentar Lia e Beto na chegada, ensinar uma decisão de cada vez e trazer a revanche no encerramento. O retrato e o jeito de jogar dão continuidade entre as mãos. O centro da mesa conta a história da sequência em andamento. [Guia do Malandro](https://malandro.app/)
 
 - **Mesa.** Jogada atual, quantidade a cobrir e vez no centro. Oponentes com retrato, nome, cargo e contagem de cartas. Mão do jogador na parte de baixo, com **Jogar** e **Passar** ao alcance do polegar. A seleção mantém valor e naipe legíveis quando as cartas se sobrepõem. As telas de resultado mostram a nova ordem da mesa.
-- **Controles.** Tocar ou clicar alterna a seleção. Com teclado, é possível percorrer cartas e ações e confirmar uma jogada. A seleção tem sinal visual além da cor. Tentativas com valores diferentes ou quantidade incorreta recebem uma explicação curta junto da ação.
+- **Controles.** Tocar ou clicar alterna a seleção. No teclado, Tab percorre cartas e ações. Espaço seleciona uma carta em foco ao navegar com Tab. Na mesa, Espaço passa quando o passe está disponível, e Enter confirma uma combinação válida. A seleção tem sinal visual além da cor. Tentativas com valores diferentes ou quantidade incorreta recebem uma explicação curta junto da ação.
 - **Movimento.** Uma carta selecionada sobe logo no primeiro toque. Distribuição, jogada e troca orientam o olhar para origem e destino. A passagem de turno e a leitura da mesa seguem após confirmar a ação. Com movimento reduzido, os mesmos eventos aparecem com destaque e texto, com deslocamentos reduzidos. [Guia de animações CSS](https://web.dev/articles/animations-guide)
 - **Implementação recomendada.** Regras em TypeScript com estado testável e independente do desenho. Mesa em HTML e CSS, com cartas que recebem foco e controles nativos. Web Animations API é candidata para a distribuição e a troca quando houver necessidade de coordenar ou cancelar uma fila de animações. Phosphor pode fornecer os ícones utilitários. O desenho dos personagens, os cargos, as cartas e o cenário dão a identidade do jogo. [Web Animations API](https://developer.mozilla.org/en-US/docs/Web/API/Element/animate) · [Phosphor](https://phosphoricons.com/)
 

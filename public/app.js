@@ -4,6 +4,7 @@ import { LEGACY_RULES, cardFace, completeExchange, computerTurn, handNumber, new
 import { FAST_RATE, flyCards } from './motion.js';
 import { restoreTutorial, tutorialEnabled, tutorialFinished, tutorialTip } from './tutorial.js';
 import { kitchenDialogue, kitchenPause, kitchenReaction } from './kitchen.js';
+import { cardEffect, muteEffects, unlockEffects } from './effects.js';
 
 const STORAGE = 'lugar-a-mesa:1';
 const el = id => document.getElementById(id);
@@ -18,6 +19,8 @@ let lastPile = '';
 let note = '';
 let openingPlayed = false;
 let presentation;
+let dialogueTimer;
+let pointerCard;
 
 document.title = `Lugar à Mesa · beta ${VERSION}`;
 el('version').textContent = `Beta ${VERSION}`;
@@ -47,6 +50,7 @@ function renderSound() {
   const button = el('sound-toggle');
   button.setAttribute('aria-pressed', String(state.sound));
   button.title = state.sound ? 'Desativar som' : 'Ativar som';
+  muteEffects(!state.sound);
 }
 
 function renderPace() {
@@ -118,7 +122,7 @@ function renderOpponents() {
           ${status ? `<span class="character-badge">${status}</span>` : ''}
           <div class="seat-label">
             <strong>${character.name}</strong>
-            <div class="seat-status">${game && role ? `<span class="seat-role">${role}</span>` : ''}${countShown ? `<span class="seat-count">${isOut ? '0 cartas' : countLabel}</span>` : ''}</div>
+            <div class="seat-status">${game && role ? `<span class="seat-role">${role}</span>` : ''}${countShown ? `<span class="seat-count"${count === 1 ? ' data-last-card' : ''}>${isOut ? '0 cartas' : countLabel}</span>` : ''}</div>
           </div>
         </div>
       </div>`;
@@ -158,20 +162,28 @@ function displayResult(game) {
   const advanced = complete && qualified(game);
   const final = game.stage === TABLES.length - 1;
   const title = complete ? (advanced ? (final ? 'Campanha concluída' : 'Próxima mesa liberada') : 'Hora da revanche?') : 'Fim da mão';
-  const ordering = game.finished.map((seat, index) => `<li><span>${index + 1}º</span><strong>${seatName(game.stage, seat)}</strong><span>${TABLES[game.stage].roles[index]}</span></li>`).join('');
+  const ordering = game.finished.map((seat, index) => `<li style="--place:${index}"><span>${index + 1}º</span><strong>${seatName(game.stage, seat)}</strong><span>${TABLES[game.stage].roles[index]}</span></li>`).join('');
   const text = complete ? (advanced ? (final ? 'Você bateu na última fase do bairro.' : 'Tem uma cadeira esperando na próxima mesa.') : 'Bata em uma das três mãos para avançar.') : 'Os cargos definem a troca da próxima mão.';
   const button = advanced && !final ? ['next-table', 'Próxima mesa'] : complete ? ['replay', 'Revanche'] : ['next-hand', 'Próxima mão'];
-  return `<div class="center-copy"><h2>${title}</h2><p>${text}</p></div><ol class="standings">${ordering}</ol><button type="button" class="button button-gold" data-action="${button[0]}">${button[1]} <span aria-hidden="true">→</span></button>`;
+  const count = game.last?.type === 'play' ? game.last.count : 0;
+  const last = TABLES[game.stage].scene === 'kitchen' && count >= 1 && count <= 4 && game.discard.length >= count
+    ? displayPile(game.discard.slice(-count), `Última jogada · ${seatName(game.stage, game.last.seat)}`) : '';
+  return `<div class="center-copy"><h2>${title}</h2><p>${text}</p></div>${last}<ol class="standings">${ordering}</ol><button type="button" class="button button-gold" data-action="${button[0]}">${button[1]} <span aria-hidden="true">→</span></button>`;
 }
 
 const combinationNames = ['', 'Carta', 'Par', 'Trinca', 'Quadra'];
+const coverPrompts = ['', 'Cubra com uma carta mais alta.', 'Jogue um par de valor maior.', 'Jogue uma trinca de valor maior.', 'Jogue uma quadra de valor maior.'];
+
+function displayPile(cards, label, closed = false) {
+  return `<div class="played-cards"><div class="pile${closed ? ' pile-closed' : ''}">${cards.map(card => cardMarkup(card)).join('')}</div><p class="pile-label">${label}</p></div>`;
+}
 
 function displayPlay(game) {
   const human = game.turn === PLAYER;
   const title = human ? 'Sua vez' : `Vez de ${seatName(game.stage, game.turn)}`;
   const pile = game.pile;
   const kitchen = TABLES[game.stage].scene === 'kitchen';
-  const demand = pile ? (pile.cards.length === 1 ? 'Cubra com uma carta mais alta.' : `Cubra com ${pile.cards.length} cartas de valor maior.`) : 'A mesa está aberta.';
+  const demand = pile ? coverPrompts[pile.cards.length] : 'A mesa está aberta.';
   const recent = pile ?? (game.last?.highest ? { seat: game.last.seat, cards: game.discard.slice(-game.last.count) } : null);
   let label = 'Sequência encerrada';
   if (pile) {
@@ -180,14 +192,14 @@ function displayPlay(game) {
     const name = pile.cards.length === 1 ? `${rank} de ${suit}` : `${combinationNames[pile.cards.length]} de ${rank}`;
     label = kitchen ? `${name} · ${owner}` : `${owner} na mesa`;
   }
-  const last = recent ? `<div class="played-cards"><div class="pile${pile ? '' : ' pile-closed'}">${recent.cards.map(card => cardMarkup(card)).join('')}</div><p class="pile-label">${label}</p></div>` : '';
+  const last = recent ? displayPile(recent.cards, label, !pile) : '';
   const finished = game.finished.includes(PLAYER);
   const copy = `<div class="center-copy"><h2>${title}</h2><p>${human ? demand : finished ? 'Você bateu. A mesa decide os outros cargos.' : demand}</p></div>`;
   return `${kitchen ? last + copy : copy + (last || '<span class="open-table" aria-hidden="true">♣</span>')}
     ${finished ? '<button type="button" class="button button-quiet" data-action="finish">Ver resultado</button>' : ''}`;
 }
 
-function renderTable() {
+function renderTable(flight) {
   const { game, stage } = state;
   el('game-surface').dataset.scene = TABLES[stage].scene ?? '';
   renderOptions(TABLES[stage].scene === 'kitchen');
@@ -203,29 +215,39 @@ function renderTable() {
     : game.phase === 'exchange' ? displayExchange(game)
     : game.phase === 'playing' ? displayPlay(game)
     : displayResult(game);
-  const pileKey = !game || presentation ? '' : game.pile ? `${handNumber(game)}:${game.pile.cards.join(',')}` : game.last?.highest ? `closed:${game.discard.length}` : '';
-  if (pileKey && pileKey !== lastPile) animateCards(el('table-center').querySelectorAll('.pile .card'), 0);
+  const cards = el('table-center').querySelectorAll('.played-cards .pile .card');
+  const pileKey = cards.length ? `${handNumber(game)}:${game.discard.length}` : '';
+  if (pileKey && pileKey !== lastPile) {
+    if (flight) animatePlay(cards, flight);
+    else animateCards(cards, 0);
+  }
   lastPile = pileKey;
   const finish = TABLES[stage].scene === 'kitchen' && !presentation && game?.last?.wentOut;
   const toast = el('toast');
   const message = finish ? finishNote(game) : tableNote(game);
   toast.toggleAttribute('data-finish', !!finish);
+  const opponentPass = TABLES[stage].scene === 'kitchen' && !presentation && game?.last?.type === 'pass'
+    && game.last.seat !== PLAYER && !game.last.cleared;
+  toast.toggleAttribute('data-quiet', !!opponentPass);
   if (toast.textContent !== message) toast.textContent = message;
   renderTutorial();
 }
 
 function renderDialogue(transfer) {
+  clearTimeout(dialogueTimer);
   const kitchen = TABLES[state.stage].scene === 'kitchen';
   const bar = el('table-dialogue');
   bar.hidden = !kitchen;
   if (!kitchen) return;
   const line = !presentation || transfer ? kitchenDialogue(state.game, transfer) : null;
-  el('dialogue-line').style.visibility = line ? 'visible' : 'hidden';
+  const bubble = el('dialogue-line');
+  bubble.style.visibility = line ? 'visible' : 'hidden';
   bar.dataset.speaker = line?.person ?? '';
   if (!line) return;
   const name = CHARACTERS[line.person].name;
   if (el('dialogue-who').textContent !== name) el('dialogue-who').textContent = name;
   if (el('dialogue-words').textContent !== line.text) el('dialogue-words').textContent = line.text;
+  if (state.game) dialogueTimer = setTimeout(() => { bubble.style.visibility = 'hidden'; }, 3500);
 }
 
 function renderTutorial() {
@@ -315,8 +337,9 @@ function renderHand() {
   const issue = onTurn && selected.size ? playIssue(game.hands[PLAYER], game.pile, [...selected], game.rules) : '';
   passButton.hidden = myExchange || !game.pile;
   passButton.disabled = !onTurn || !game.pile;
-  playButton.textContent = myExchange ? (kitchen ? `Devolver ${playerExchange(game).count}` : 'Devolver')
+  el('play-label').textContent = myExchange ? (kitchen ? `Devolver ${playerExchange(game).count}` : 'Devolver')
     : kitchen && onTurn && selected.size && !issue ? `Jogar ${combinationNames[selected.size].toLowerCase()}` : 'Jogar';
+  playButton.title = myExchange ? 'Devolver (Enter)' : 'Jogar (Enter)';
   playButton.disabled = myExchange ? selected.size !== playerExchange(game).count : !onTurn || !selected.size || !!issue;
   el('move-hint').textContent = myExchange ? `Escolha ${playerExchange(game).count} ${playerExchange(game).count === 1 ? 'carta sua' : 'cartas suas'} para devolver.`
     : issue || (onTurn ? (selected.size ? `${selected.size} ${selected.size === 1 ? 'selecionada' : 'selecionadas'}` : 'Toque nas cartas para selecionar.') : game.finished.includes(PLAYER) ? 'Sua mão terminou.' : 'Aguarde sua vez.');
@@ -350,8 +373,8 @@ function renderSidebar() {
     : ['Rivais fazem jogadas mais diretas.', 'Rivais guardam combinações e leem a mesa.', 'Rivais acompanham cartas jogadas e disputam a saída.'][level];
 }
 
-function render() {
-  renderTable();
+function render(flight) {
+  renderTable(flight);
   renderHand();
   renderSidebar();
   queueComputer();
@@ -380,9 +403,12 @@ function queueComputer() {
   timer = setTimeout(() => {
     if (state.game !== game || !botPending()) return;
     note = '';
-    takeTurn(game, game.turn, computerTurn(game));
+    const cards = computerTurn(game);
+    const flight = playOrigins(game.turn, cards);
+    takeTurn(game, game.turn, cards);
+    cardEffect(cards.length ? 'play' : 'pass');
     updateProgress();
-    renderTable();
+    renderTable(flight);
     renderHand();
     if (game.phase === 'stage-end') renderSidebar();
     queueComputer();
@@ -397,9 +423,44 @@ function seatRect(seat) {
   return seatElement(seat).querySelector('.seat-anchor, .portrait, .player-marker').getBoundingClientRect();
 }
 
+function visibleSelectionRects() {
+  const hand = el('hand');
+  const area = hand.getBoundingClientRect();
+  const rects = new Map();
+  for (const button of hand.querySelectorAll('[data-card][aria-pressed="true"]')) {
+    const rect = button.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    if (center >= area.left && center <= area.right) rects.set(Number(button.dataset.card), rect);
+  }
+  return rects;
+}
+
+function playOrigins(seat, cards) {
+  if (!cards.length || TABLES[state.stage].scene !== 'kitchen' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const origin = seatRect(seat);
+  const own = seat === PLAYER ? visibleSelectionRects() : new Map();
+  return cards.map(card => own.get(card) ?? origin);
+}
+
+function animatePlay(cards, origins) {
+  cards.forEach((card, index) => {
+    const from = origins[index];
+    if (!from) return;
+    const to = card.getBoundingClientRect();
+    const x = from.left + from.width / 2 - to.left - to.width / 2;
+    const y = from.top + from.height / 2 - to.top - to.height / 2;
+    const size = Math.max(.52, Math.min(1, from.width / to.width));
+    card.animate([
+      { transform: `translate(${x}px, ${y}px) rotate(-7deg) scale(${size})`, opacity: .36 },
+      { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 1 },
+    ], { duration: state.fast ? 205 : 390, delay: index * 30, fill: 'backwards', easing: 'cubic-bezier(.18,.75,.28,1)' });
+  });
+}
+
 function focusNextAction() {
   if (document.querySelector('dialog[open]')) return;
-  (el('table-center').querySelector('button') || el('hand').querySelector('[data-card]'))?.focus({ preventScroll: true });
+  const center = el('table-center');
+  (center.querySelector('button') || center).focus({ preventScroll: true });
 }
 
 async function presentTransfers(game, returning, ownCards = new Map()) {
@@ -426,6 +487,7 @@ async function presentTransfers(game, returning, ownCards = new Map()) {
       route.hidden = false;
       renderDialogue({ seat: from, type: returning ? 'return' : 'gift' });
     }
+    cardEffect('exchange');
     try {
       const fromRect = seatRect(from);
       const toRect = seatRect(to);
@@ -459,6 +521,7 @@ async function presentHand(deal, focus) {
         delay: index * (kitchen ? 106 : 85),
         duration: kitchen ? 625 : undefined,
       }));
+      cardEffect('deal');
       await flyCards(el('card-flights'), flights, state.fast);
     }
     if (game.phase === 'exchange') {
@@ -502,15 +565,20 @@ function start() {
 function submitTurn(cards) {
   if (presentation) return;
   const game = state.game;
+  const focused = document.activeElement;
+  const usedHand = el('hand').contains(focused) || el('move-bar').contains(focused);
+  const flight = playOrigins(PLAYER, cards);
   const error = takeTurn(game, PLAYER, cards);
   if (error) {
     el('move-hint').textContent = error;
     return;
   }
+  cardEffect(cards.length ? 'play' : 'pass');
   selected.clear();
   note = '';
   updateProgress();
-  render();
+  render(flight);
+  if (usedHand) el('table-center').focus({ preventScroll: true });
 }
 
 async function submitExchange() {
@@ -519,14 +587,7 @@ async function submitExchange() {
   const pair = playerExchange(game);
   const leaving = pair?.lower === PLAYER ? pair.gift : [...selected];
   const hand = game.hands[PLAYER].filter(card => !leaving.includes(card));
-  const handElement = el('hand');
-  const handRect = handElement.getBoundingClientRect();
-  const ownCards = new Map();
-  for (const button of handElement.querySelectorAll('[data-card][aria-pressed="true"]')) {
-    const rect = button.getBoundingClientRect();
-    const center = rect.left + rect.width / 2;
-    if (center >= handRect.left && center <= handRect.right) ownCards.set(Number(button.dataset.card), rect);
-  }
+  const ownCards = visibleSelectionRects();
   if (!completeExchange(game, [...selected])) return;
   if (tutorialFinished(state.tutorial, game)) state.tutorial = 'off';
   selected.clear();
@@ -546,6 +607,7 @@ async function submitExchange() {
 el('hand').addEventListener('click', event => {
   const button = event.target.closest('[data-card]');
   if (!button || presentation) return;
+  pointerCard = event.detail ? button : undefined;
   const card = Number(button.dataset.card);
   if (selected.has(card)) selected.delete(card);
   else {
@@ -558,6 +620,7 @@ el('hand').addEventListener('click', event => {
   }
   renderHand();
 });
+el('hand').addEventListener('focusout', () => { pointerCard = undefined; });
 
 el('play').addEventListener('click', () => state.game.phase === 'exchange' ? submitExchange() : submitTurn([...selected]));
 el('pass').addEventListener('click', () => submitTurn([]));
@@ -642,21 +705,42 @@ el('tutorial-stop').addEventListener('click', () => {
 });
 el('sound-toggle').addEventListener('click', () => {
   state.sound = !state.sound;
+  renderSound();
   const clip = el('opening-audio');
-  if (state.sound) playOpening();
+  if (state.sound) {
+    unlockEffects();
+    playOpening();
+  }
   else {
     clip.pause();
     clip.currentTime = 0;
     openingPlayed = false;
   }
-  renderSound();
   saveProgress();
 });
+document.addEventListener('pointerdown', unlockEffects);
 el('pace').addEventListener('click', togglePace);
 document.addEventListener('keydown', event => {
-  if (event.defaultPrevented || event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.key.toLowerCase() !== 'r' || document.querySelector('dialog[open]')) return;
-  if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
-  togglePace();
+  if (event.defaultPrevented || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+  unlockEffects();
+  const { key } = event;
+  const target = event.target instanceof Element ? event.target : document.activeElement;
+  if (document.querySelector('dialog[open]') || target?.closest('input, textarea, select, [contenteditable]')) return;
+  if (key === 'Tab') pointerCard = undefined;
+  if (key.toLowerCase() === 'r') {
+    togglePace();
+    return;
+  }
+  if (event.shiftKey || (key !== ' ' && key !== 'Enter') || el('move-bar').hidden) return;
+  const control = target?.closest('button, a[href], summary');
+  if (control && control !== pointerCard) {
+    const selectedByKeyboard = key === 'Enter' && control.matches('#hand [data-card][aria-pressed="true"]');
+    if (!selectedByKeyboard) return;
+  }
+  const button = el(key === ' ' ? 'pass' : 'play');
+  if (button.hidden || button.disabled) return;
+  event.preventDefault();
+  button.click();
 });
 document.addEventListener('visibilitychange', queueComputer);
 

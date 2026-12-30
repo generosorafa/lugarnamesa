@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Beta 0.009
+
+- Jogada maior e iluminada, mão mais próxima dos controles e valores legíveis mesmo com cartas sobrepostas na Cozinha.
+- Contadores em destaque, aviso de uma carta restante e falas curtas junto de Lia e Beto.
+- As cartas jogadas se deslocam até a mesa, os cargos surgem em sequência no fim da mão e quatro efeitos sonoros acompanham ações do jogo.
+- Atalhos Espaço para passar e Enter para jogar. Em uma carta alcançada por Tab, Espaço alterna sua seleção.
+
 ## Beta 0.008
 
 - A Cozinha ganhou uma mesa de fórmica ilustrada em perspectiva, cartas de personagem maiores e mudanças de expressão mais suaves.

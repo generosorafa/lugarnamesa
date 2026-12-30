@@ -18,4 +18,4 @@ A versão exibida está em `public/version.js`. O [histórico de versões](CHANG
 
 ## Créditos
 
-A cena, a mesa de fórmica e os retratos da Cozinha da Lia foram criados com ImageGen, com base nas referências visuais de Lugar à Mesa. As expressões e o tampo estão em `public/assets/lia-beto-expressoes.webp` e `public/assets/mesa-formica.webp`. A vinheta original de abertura foi gerada com Sound. Fraunces e DM Sans são distribuídas com suas licenças SIL Open Font License em `public/assets/`.
+A cena, a mesa de fórmica e os retratos da Cozinha da Lia foram criados com ImageGen, com base nas referências visuais de Lugar à Mesa. As expressões e o tampo estão em `public/assets/lia-beto-expressoes.webp` e `public/assets/mesa-formica.webp`. A vinheta original de abertura foi gerada com Sound. Os efeitos das cartas são sintetizados no jogo com Web Audio. Fraunces e DM Sans são distribuídas com suas licenças SIL Open Font License em `public/assets/`.

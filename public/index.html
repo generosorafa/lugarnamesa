@@ -17,7 +17,7 @@
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">♣</span><span>Lugar à Mesa</span></a>
       <div class="top-actions">
         <button id="help-open" class="help-button" type="button" aria-label="Tutorial"><span aria-hidden="true">?</span><span>Tutorial</span></button>
-        <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Som de abertura" aria-pressed="true"><span aria-hidden="true">♪</span></button>
+        <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Som do jogo" aria-pressed="true"><span aria-hidden="true">♪</span><span class="sound-label">Som do jogo</span></button>
         <button id="settings-open" class="settings-button" type="button" aria-label="Opções da mesa" aria-haspopup="dialog" title="Opções da mesa" hidden><span class="settings-glyph" aria-hidden="true"><i></i><i></i><i></i></span></button>
         <span id="version" class="version"></span>
       </div>
@@ -41,7 +41,7 @@
           <div id="table-dialogue" class="table-dialogue" aria-live="polite" aria-atomic="true" hidden>
             <p id="dialogue-line"><strong id="dialogue-who"></strong> <q id="dialogue-words"></q></p>
           </div>
-          <div id="table-center" class="table-center"></div>
+          <div id="table-center" class="table-center" tabindex="-1"></div>
           <p id="toast" class="table-note" role="status" aria-live="polite"></p>
         </div>
 
@@ -60,7 +60,10 @@
           <div id="hand" class="hand"></div>
           <div id="move-bar" class="move-bar" hidden>
             <p id="move-hint" class="move-hint" aria-live="polite"></p>
-            <div class="move-actions"><button id="pass" class="button button-quiet" type="button">Passar</button><button id="play" class="button button-gold" type="button">Jogar</button></div>
+            <div class="move-actions">
+              <button id="pass" class="button button-quiet" type="button" aria-keyshortcuts="Space" title="Passar (Espaço)">Passar <kbd aria-hidden="true">Espaço</kbd></button>
+              <button id="play" class="button button-gold" type="button" aria-keyshortcuts="Enter" title="Jogar (Enter)"><span id="play-label">Jogar</span><kbd aria-hidden="true">Enter</kbd></button>
+            </div>
           </div>
         </section>
         <div id="card-flights" class="card-flights" aria-hidden="true"></div>
@@ -102,6 +105,7 @@
         <div><dt>Passe se quiser</dt><dd>Quem passa espera a próxima sequência. Um Ás fecha a sequência na hora, sem pedir passes. Quem fez a última jogada abre a próxima. Se bateu, abre o próximo lugar com cartas.</dd></div>
         <div><dt>Troque entre mãos</dt><dd>Presidente e Miserável trocam duas cartas. Vice e Pobre também trocam duas. Governador e Apertado trocam uma. Quem terminou abaixo entrega as mais fortes. Depois da troca, o Presidente abre a mão.</dd></div>
         <div><dt>Ritmo da mesa</dt><dd>Clique no controle de ritmo ou pressione R para acelerar a distribuição, as trocas e as jogadas dos rivais.</dd></div>
+        <div><dt>Atalhos da sua vez</dt><dd>Use Espaço para passar e Enter para jogar as cartas selecionadas. Ao chegar a uma carta com Tab, use Espaço para alternar a seleção dela.</dd></div>
       </dl>
       <div class="move-actions"><button class="button button-quiet" value="close">Voltar</button><button id="tutorial-toggle" class="button button-gold" value="tutorial">Ativar tutorial</button></div>
     </form>
