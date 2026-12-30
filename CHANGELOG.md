@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Beta 0.012
+
+- A também confirma uma seleção válida, assim como Enter.
+
 ## Beta 0.011
 
 - A Cozinha usa um arranjo mais compacto em janelas baixas, inclusive na troca e no resultado. O botão Ver resultado fica junto da mão.

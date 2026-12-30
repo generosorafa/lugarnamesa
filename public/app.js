@@ -342,7 +342,7 @@ function renderHand() {
   playButton.hidden = watching;
   el('play-label').textContent = myExchange ? (kitchen ? `Devolver ${playerExchange(game).count}` : 'Devolver')
     : kitchen && onTurn && selected.size && !issue ? `Jogar ${combinationNames[selected.size].toLowerCase()}` : 'Jogar';
-  playButton.title = myExchange ? 'Devolver (Enter)' : 'Jogar (Enter)';
+  playButton.title = myExchange ? 'Devolver (Enter ou A)' : 'Jogar (Enter ou A)';
   playButton.disabled = myExchange ? selected.size !== playerExchange(game).count : !onTurn || !selected.size || !!issue;
   el('move-hint').textContent = myExchange ? `Escolha ${playerExchange(game).count} ${playerExchange(game).count === 1 ? 'carta sua' : 'cartas suas'} para devolver.`
     : issue || (onTurn ? (selected.size ? `${selected.size} ${selected.size === 1 ? 'selecionada' : 'selecionadas'}` : 'Toque nas cartas para selecionar.') : game.finished.includes(PLAYER) ? 'Sua mão terminou.' : 'Aguarde sua vez.');
@@ -766,11 +766,12 @@ document.addEventListener('keydown', event => {
     togglePace();
     return;
   }
-  if (event.shiftKey || (key !== ' ' && key !== 'Enter') || el('move-bar').hidden) return;
+  const playWithA = key.toLowerCase() === 'a';
+  if (event.shiftKey || (key !== ' ' && key !== 'Enter' && !playWithA) || el('move-bar').hidden) return;
   const control = target?.closest('button, a[href], summary');
   if (control && control !== pointerCard) {
     const selectedByKeyboard = key === 'Enter' && control.matches('#hand [data-card][aria-pressed="true"]');
-    if (!selectedByKeyboard) return;
+    if (!selectedByKeyboard && !(playWithA && control.matches('#hand [data-card], #play'))) return;
   }
   const button = el(key === ' ' ? 'pass' : 'play');
   if (button.hidden || button.disabled) return;
