@@ -5,6 +5,7 @@ body:has([data-scene='kitchen']) {
   --line: #5f4736;
   --gold: #ffd08b;
   min-height: 100vh;
+  min-height: 100dvh;
   background: #1d1410;
 }
 
@@ -72,12 +73,14 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
 [data-scene='kitchen'] {
   --person-width: clamp(140px, 16vw, 207px);
   --seat-gap: clamp(25px, 7vw, 104px);
+  --kitchen-table-width: min(100% - 22px, 1500px);
   position: relative;
   isolation: isolate;
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  min-height: min(100svh, 854px);
+  min-height: 100vh;
+  min-height: 100dvh;
   padding: 0 0 10px;
   border: 0;
   border-radius: 0;
@@ -104,7 +107,7 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
 [data-scene='kitchen']::after {
   z-index: -1;
   inset: 222px 0 6px;
-  width: min(100% - 22px, 1500px);
+  width: var(--kitchen-table-width);
   margin: 0 auto;
   background: url('./assets/mesa-formica.webp') center top / 100% 116% no-repeat;
   filter: brightness(.81) drop-shadow(0 12px 16px #100b09b0);
@@ -368,7 +371,7 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
 }
 
 .played-cards { display: grid; gap: 10px; justify-items: center; }
-[data-scene='kitchen'] .table-center { order: 1; justify-content: center; gap: 7px; padding: 3px 0; }
+[data-scene='kitchen'] .table-center { order: 1; justify-content: center; width: min(100%, 640px); gap: 7px; padding: 3px 0; }
 [data-scene='kitchen'] .played-cards { position: relative; isolation: isolate; gap: 11px; }
 [data-scene='kitchen'] .played-cards::before {
   content: '';
@@ -474,9 +477,8 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
   grid-template-columns: minmax(112px, .55fr) minmax(0, 4fr) auto;
   grid-template-areas: 'tutorial tutorial tutorial' 'player cards actions';
   align-items: center;
-  width: 100%;
+  width: var(--kitchen-table-width);
   min-width: 0;
-  max-width: 1600px;
   margin: 0 auto;
   gap: 0 9px;
   padding: 0 24px 13px;
@@ -521,17 +523,20 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
   [data-scene='kitchen'] .hand:not(.many-cards) .card:last-child:not(:first-child) { rotate: 4deg; }
 }
 
+@media (min-width: 861px) and (max-height: 800px) {
+  [data-scene='kitchen'] { --person-width: clamp(140px, 16vw, 174px); }
+}
+
 @media (max-width: 860px) {
   body:has([data-scene='kitchen']) .topbar-inner { width: calc(100% - 28px); min-height: 54px; }
   body:has([data-scene='kitchen']) .top-actions { gap: 6px; }
   .page:has([data-scene='kitchen']) .page-heading { inset: 56px 10px auto; }
   .page:has([data-scene='kitchen']) .page-heading h1 { font-size: clamp(1.9rem, 6vw, 2.8rem); }
   .page:has([data-scene='kitchen']) .eyebrow { font-size: .58rem; }
-  [data-scene='kitchen'] { min-height: min(100svh, 790px); }
+  [data-scene='kitchen'] { --kitchen-table-width: 100%; }
   [data-scene='kitchen']::before { height: min(420px, 60%); }
   [data-scene='kitchen']::after {
     inset-block-start: 239px;
-    width: 100%;
     background-size: max(100%, 620px) 116%;
     filter: brightness(.76);
   }

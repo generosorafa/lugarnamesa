@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## Beta 0.010
+
+- A Cozinha acompanha a altura disponível da janela, com a mão e os controles alinhados à largura da mesa.
+- Ao voltar o foco do teclado à mesa, o indicador aparece junto ao título da jogada.
+
 ## Beta 0.009
 
 - Jogada maior e iluminada, mão mais próxima dos controles e valores legíveis mesmo com cartas sobrepostas na Cozinha.

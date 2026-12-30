@@ -112,6 +112,8 @@ h1, h2, p { margin: 0; }
 
 .table-center { display: flex; flex: 1; min-width: 0; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 10px 0; }
 .table-center h2 { font: 640 clamp(1.65rem, 3vw, 2.52rem)/1.08 var(--serif); color: #fff1d1; letter-spacing: -.045em; }
+.table-center:focus { outline: none; }
+.table-center:focus-visible h2 { text-decoration: underline 2px var(--gold); text-underline-offset: .16em; }
 .table-center p { max-width: 32rem; color: #f0dfbc; font-size: .84rem; line-height: 1.5; margin-top: 5px; }
 .table-note { min-height: 22px; color: #f2dfb6; text-align: center; font-size: .73rem; }
 .button { display: inline-flex; justify-content: center; align-items: center; gap: 12px; min-height: 43px; border-radius: 8px; padding: 8px 15px; font-size: .88rem; font-weight: 750; transition: background-color .15s ease, transform .15s ease; }
