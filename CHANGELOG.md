@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Beta 0.011
+
+- A Cozinha usa um arranjo mais compacto em janelas baixas, inclusive na troca e no resultado. O botão Ver resultado fica junto da mão.
+- A roda do mouse movimenta a mão quando há cartas fora da vista e a página já chegou ao limite naquela direção. As setas percorrem as cartas em foco.
+- No celular, campanha, dificuldade e som ficam no menu Opções em todas as mesas.
+
 ## Beta 0.010
 
 - A Cozinha acompanha a altura disponível da janela, com a mão e os controles alinhados à largura da mesa.

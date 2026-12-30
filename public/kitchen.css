@@ -474,7 +474,7 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
 
 [data-scene='kitchen'] .player-area {
   display: grid;
-  grid-template-columns: minmax(112px, .55fr) minmax(0, 4fr) auto;
+  grid-template-columns: minmax(112px, .55fr) minmax(0, 4fr) clamp(188px, 16vw, 228px);
   grid-template-areas: 'tutorial tutorial tutorial' 'player cards actions';
   align-items: center;
   width: var(--kitchen-table-width);
@@ -487,6 +487,8 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
 [data-scene='kitchen'] .tutorial-tip { grid-area: tutorial; width: min(100%, 52rem); justify-self: center; }
 [data-scene='kitchen'] .player-line { grid-area: player; flex-wrap: wrap; align-content: center; gap: 6px; }
 [data-scene='kitchen'] .hand { grid-area: cards; isolation: isolate; min-height: 110px; padding: 15px 6px 10px; }
+[data-scene='kitchen'] .hand:has(.hand-empty) { min-height: 65px; }
+[data-scene='kitchen']:is([data-phase='hand-end'], [data-phase='stage-end']) .hand { display: none; }
 [data-scene='kitchen'] .hand-empty { border-color: #a281623d; background: #22170e96; }
 [data-scene='kitchen'] .move-bar { grid-area: actions; display: grid; justify-content: stretch; justify-items: end; text-shadow: 0 1px 6px #1b120f; }
 [data-scene='kitchen'] .move-hint { text-align: right; }
@@ -516,6 +518,11 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
 }
 [data-scene='kitchen'] .hand .card:is([aria-pressed='true'], :focus-visible) { z-index: auto; }
 
+[data-scene='kitchen'] .table-center:has(.standings) .center-copy { grid-area: title; }
+[data-scene='kitchen'] .table-center:has(.standings) .played-cards { grid-area: cards; }
+[data-scene='kitchen'] .table-center:has(.standings) > .button { grid-area: continue; }
+[data-scene='kitchen'] .standings { grid-area: ranks; }
+
 @media (min-width: 861px) and (pointer: fine) {
   [data-scene='kitchen'] .move-actions .button { display: grid; align-content: center; justify-items: center; gap: 4px; }
   [data-scene='kitchen'] .hand.many-cards .card + .card { margin-inline-start: clamp(-22px, calc(9px - 2.2vw), -14px); }
@@ -523,8 +530,25 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
   [data-scene='kitchen'] .hand:not(.many-cards) .card:last-child:not(:first-child) { rotate: 4deg; }
 }
 
-@media (min-width: 861px) and (max-height: 800px) {
-  [data-scene='kitchen'] { --person-width: clamp(140px, 16vw, 174px); }
+@media (max-height: 800px) {
+  [data-scene='kitchen'] .table-center { gap: 5px; }
+  [data-scene='kitchen'] .table-note { min-height: 21px; padding-block: 2px; }
+  [data-scene='kitchen'] .tutorial-tip { margin-bottom: 6px; padding-block: 5px; line-height: 1.35; }
+  [data-scene='kitchen']:has(.tutorial-tip:not([hidden])) :is(.turn-hint, .exchange-instruction) { display: none; }
+}
+
+@media (min-width: 861px) and (max-height: 820px) {
+  [data-scene='kitchen'] { --person-width: clamp(125px, min(16vw, 35dvh - 108px), 174px); }
+  [data-scene='kitchen'] .opponents { margin-block: 10px 2px; }
+  [data-scene='kitchen'] .player-area { padding-bottom: 9px; }
+  [data-scene='kitchen']:is([data-phase='hand-end'], [data-phase='stage-end']) .table-center {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'title ranks' 'cards ranks' 'continue ranks';
+    align-content: center;
+    justify-items: center;
+    gap: 5px 24px;
+  }
 }
 
 @media (max-width: 860px) {
@@ -533,7 +557,7 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
   .page:has([data-scene='kitchen']) .page-heading { inset: 56px 10px auto; }
   .page:has([data-scene='kitchen']) .page-heading h1 { font-size: clamp(1.9rem, 6vw, 2.8rem); }
   .page:has([data-scene='kitchen']) .eyebrow { font-size: .58rem; }
-  [data-scene='kitchen'] { --kitchen-table-width: 100%; }
+  [data-scene='kitchen'] { --kitchen-table-width: 100%; --person-width: clamp(109px, 32vw, 165px); }
   [data-scene='kitchen']::before { height: min(420px, 60%); }
   [data-scene='kitchen']::after {
     inset-block-start: 239px;
@@ -543,7 +567,7 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
   [data-scene='kitchen'] .felt { padding: 122px 12px 0; }
   [data-scene='kitchen'] .round-label { padding: 2px 7px; font-size: .56rem; }
   [data-scene='kitchen'] .opponents {
-    grid-template-columns: repeat(2, minmax(0, clamp(109px, 32vw, 165px)));
+    grid-template-columns: repeat(2, minmax(0, var(--person-width)));
     gap: clamp(18px, 6vw, 66px);
     margin-top: 11px;
   }
@@ -565,10 +589,46 @@ body:has([data-scene='kitchen']) .top-actions { gap: 10px; }
   }
   [data-scene='kitchen'] .player-line { flex-wrap: nowrap; }
   [data-scene='kitchen'] .hand { min-height: 87px; }
+  [data-scene='kitchen'] .hand:has(.hand-empty) { min-height: 57px; }
   [data-scene='kitchen'] .hand .card { width: 48px; height: 65px; }
   [data-scene='kitchen'] .move-bar { display: flex; justify-content: space-between; }
   [data-scene='kitchen'] .move-actions .button { min-width: 68px; min-height: 49px; padding-inline: 9px; font-size: .86rem; }
   [data-scene='kitchen'] .move-hint { text-align: left; }
+  [data-scene='kitchen'] .table-center:has(.exchange-preview) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    grid-template-areas: 'title gift' 'confirm confirm';
+    align-content: center;
+    justify-items: center;
+    gap: 6px 9px;
+  }
+  [data-scene='kitchen'] .table-center:has(.exchange-preview) .center-copy { grid-area: title; }
+  [data-scene='kitchen'] .table-center:has(.exchange-preview) > .button { grid-area: confirm; }
+  [data-scene='kitchen'] .exchange-preview { grid-area: gift; }
+  [data-scene='kitchen'] .exchange-preview .card { width: 43px; height: 58px; }
+  [data-scene='kitchen']:has(.tutorial-tip:not([hidden])) .exchange-instruction { display: none; }
+}
+
+@media (max-width: 860px) and (max-height: 780px) {
+  .page:has([data-scene='kitchen']) .page-heading { inset-block-start: 53px; }
+  .page:has([data-scene='kitchen']) .page-heading h1 { font-size: clamp(1.73rem, 5.2vw, 2.35rem); }
+  [data-scene='kitchen'] { --person-width: clamp(92px, min(25vw, 17dvh), 125px); }
+  [data-scene='kitchen']::after { inset-block-start: 183px; }
+  [data-scene='kitchen'] .felt { padding-top: 104px; }
+  [data-scene='kitchen'] .opponents { margin-top: 8px; }
+  .table-dialogue { min-height: 28px; }
+  [data-scene='kitchen'] .played-cards .card { width: clamp(53px, 15vw, 68px); }
+  [data-scene='kitchen'] .table-center .pile-label { font-size: .74rem; }
+  [data-scene='kitchen'] .table-center:has(.standings):has(.played-cards) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'title cards' 'ranks ranks' 'continue continue';
+    align-content: center;
+    justify-items: center;
+    gap: 7px 8px;
+  }
+  [data-scene='kitchen'] .table-center:has(.standings) .played-cards .card { width: clamp(27px, 9vw, 39px); }
+  [data-scene='kitchen'] .table-center:has(.standings) .played-cards .card-corner-bottom { display: none; }
 }
 
 @media (max-width: 425px) {

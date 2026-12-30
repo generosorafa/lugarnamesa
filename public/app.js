@@ -9,6 +9,7 @@ import { cardEffect, muteEffects, unlockEffects } from './effects.js';
 const STORAGE = 'lugar-a-mesa:1';
 const el = id => document.getElementById(id);
 const selected = new Set();
+const singleColumn = matchMedia('(max-width: 740px)');
 let state = readProgress();
 let timer;
 let tableToOpen;
@@ -152,7 +153,7 @@ function displayExchange(game) {
   const receives = pair.upper === PLAYER;
   const partner = seatName(game.stage, receives ? pair.lower : pair.upper);
   const explanation = receives ? 'Escolha na sua mão as cartas que quer devolver.' : `Você entrega ${pair.gift.length === 1 ? 'a carta mais alta' : 'as cartas mais altas'} a ${partner}.`;
-  return `<div class="center-copy"><h2>Troca de cargos</h2><p>${explanation}</p><p>${opener}</p></div>
+  return `<div class="center-copy"><h2>Troca de cargos</h2><p class="exchange-instruction">${explanation}</p><p>${opener}</p></div>
     <div class="exchange-preview"><p>${receives ? `De ${partner} para você` : `De você para ${partner}`}</p><div class="pile exchange-pile">${pair.gift.map(card => cardMarkup(card)).join('')}</div></div>
     ${receives ? '' : '<button type="button" class="button button-gold" data-action="exchange">Confirmar troca</button>'}`;
 }
@@ -194,15 +195,14 @@ function displayPlay(game) {
   }
   const last = recent ? displayPile(recent.cards, label, !pile) : '';
   const finished = game.finished.includes(PLAYER);
-  const copy = `<div class="center-copy"><h2>${title}</h2><p>${human ? demand : finished ? 'Você bateu. A mesa decide os outros cargos.' : demand}</p></div>`;
-  return `${kitchen ? last + copy : copy + (last || '<span class="open-table" aria-hidden="true">♣</span>')}
-    ${finished ? '<button type="button" class="button button-quiet" data-action="finish">Ver resultado</button>' : ''}`;
+  const copy = `<div class="center-copy"><h2>${title}</h2><p class="turn-hint">${human ? demand : finished ? 'Você bateu. A mesa decide os outros cargos.' : demand}</p></div>`;
+  return kitchen ? last + copy : copy + (last || '<span class="open-table" aria-hidden="true">♣</span>');
 }
 
 function renderTable(flight) {
   const { game, stage } = state;
   el('game-surface').dataset.scene = TABLES[stage].scene ?? '';
-  renderOptions(TABLES[stage].scene === 'kitchen');
+  renderOptions();
   el('game-surface').dataset.phase = game?.phase ?? 'ready';
   el('game-surface').dataset.presentation = presentation?.kind ?? '';
   el('round').textContent = game ? `Mão ${handNumber(game)} de ${HANDS_PER_TABLE}` : 'Partida solo';
@@ -334,9 +334,12 @@ function renderHand() {
   const passButton = el('pass');
   const playButton = el('play');
   const onTurn = game.turn === PLAYER && game.phase === 'playing';
+  const watching = game.phase === 'playing' && game.finished.includes(PLAYER);
   const issue = onTurn && selected.size ? playIssue(game.hands[PLAYER], game.pile, [...selected], game.rules) : '';
-  passButton.hidden = myExchange || !game.pile;
+  el('finish-hand').hidden = !watching;
+  passButton.hidden = watching || myExchange || !game.pile;
   passButton.disabled = !onTurn || !game.pile;
+  playButton.hidden = watching;
   el('play-label').textContent = myExchange ? (kitchen ? `Devolver ${playerExchange(game).count}` : 'Devolver')
     : kitchen && onTurn && selected.size && !issue ? `Jogar ${combinationNames[selected.size].toLowerCase()}` : 'Jogar';
   playButton.title = myExchange ? 'Devolver (Enter)' : 'Jogar (Enter)';
@@ -345,15 +348,19 @@ function renderHand() {
     : issue || (onTurn ? (selected.size ? `${selected.size} ${selected.size === 1 ? 'selecionada' : 'selecionadas'}` : 'Toque nas cartas para selecionar.') : game.finished.includes(PLAYER) ? 'Sua mão terminou.' : 'Aguarde sua vez.');
 }
 
-function renderOptions(inKitchen) {
+function renderOptions() {
+  const menu = TABLES[state.stage].scene === 'kitchen' || singleColumn.matches;
   const options = el('table-options');
   const controls = el('settings-controls');
-  const destination = inKitchen ? controls : document.querySelector('.game-layout');
+  const destination = menu ? controls : document.querySelector('.game-layout');
+  const closing = !menu && el('settings').open;
+  if (closing) el('settings').close();
   if (options.parentElement !== destination) destination.append(options);
   const sound = el('sound-toggle');
-  if (inKitchen && sound.parentElement !== controls) controls.prepend(sound);
-  if (!inKitchen && sound.parentElement === controls) el('settings-open').before(sound);
-  el('settings-open').hidden = !inKitchen;
+  if (menu && sound.parentElement !== controls) controls.prepend(sound);
+  if (!menu && sound.parentElement === controls) el('settings-open').before(sound);
+  el('settings-open').hidden = !menu;
+  if (closing) options.querySelector('[aria-current="step"]')?.focus({ preventScroll: true });
 }
 
 function renderSidebar() {
@@ -581,6 +588,14 @@ function submitTurn(cards) {
   if (usedHand) el('table-center').focus({ preventScroll: true });
 }
 
+function showHandResult() {
+  if (presentation || !botPending() || !state.game.finished.includes(PLAYER)) return;
+  while (botPending()) takeTurn(state.game, state.game.turn, computerTurn(state.game));
+  updateProgress();
+  render();
+  el('table-center').querySelector('button')?.focus({ preventScroll: true });
+}
+
 async function submitExchange() {
   if (presentation) return;
   const game = state.game;
@@ -622,8 +637,33 @@ el('hand').addEventListener('click', event => {
 });
 el('hand').addEventListener('focusout', () => { pointerCard = undefined; });
 
+el('hand').addEventListener('wheel', event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+  const hand = event.currentTarget;
+  const page = document.scrollingElement;
+  const forward = event.deltaY > 0;
+  const pageSpace = forward ? page.scrollHeight - page.clientHeight - page.scrollTop : page.scrollTop;
+  const handSpace = forward ? hand.scrollWidth - hand.clientWidth - hand.scrollLeft : hand.scrollLeft;
+  if (pageSpace > 1 || handSpace <= 1) return;
+  const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+    : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? hand.clientWidth : 1;
+  event.preventDefault();
+  hand.scrollLeft += event.deltaY * unit;
+}, { passive: false });
+
+el('hand').addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const current = event.target.closest('[data-card]');
+  if (!current || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+  const next = event.key === 'ArrowLeft' ? current.previousElementSibling : current.nextElementSibling;
+  if (!next) return;
+  event.preventDefault();
+  next.focus();
+});
+
 el('play').addEventListener('click', () => state.game.phase === 'exchange' ? submitExchange() : submitTurn([...selected]));
 el('pass').addEventListener('click', () => submitTurn([]));
+el('finish-hand').addEventListener('click', showHandResult);
 el('table-center').addEventListener('click', event => {
   if (presentation) return;
   const action = event.target.closest('[data-action]')?.dataset.action;
@@ -636,12 +676,6 @@ el('table-center').addEventListener('click', event => {
     void presentHand(true, true);
   }
   if (action === 'next-table') openTable(state.stage + 1);
-  if (action === 'finish') {
-    while (botPending()) takeTurn(state.game, state.game.turn, computerTurn(state.game));
-    updateProgress();
-    render();
-    el('table-center').querySelector('button')?.focus({ preventScroll: true });
-  }
 });
 
 el('campaign').addEventListener('click', event => {
@@ -663,6 +697,7 @@ el('settings-open').addEventListener('click', () => {
   queueComputer();
 });
 el('settings').addEventListener('close', queueComputer);
+singleColumn.addEventListener('change', renderOptions);
 
 el('switch-table').addEventListener('close', () => {
   if (el('switch-table').returnValue === 'switch') openTable(tableToOpen);

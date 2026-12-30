@@ -309,6 +309,12 @@ h1, h2, p { margin: 0; }
   .pace-button kbd { display: none; }
 }
 
+@media (max-height: 800px) {
+  .page:not(:has([data-scene='kitchen'])) { padding-block: 16px; }
+  .page:not(:has([data-scene='kitchen'])) .page-heading { margin-bottom: 14px; }
+  .game-surface:not([data-scene='kitchen']) .felt { min-height: 350px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
